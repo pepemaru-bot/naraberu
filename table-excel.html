@@ -1,0 +1,41 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="https://pepemaru-bot.github.io/naraberu/table-excel"><meta property="og:url" content="https://pepemaru-bot.github.io/naraberu/table-excel"><title>Excelで班分け・テーブル分けをする方法｜部署も人数も均等にする2つの数式</title><meta name="description" content="名簿を並べ替えずに、同じ部署が固まらない班分けをExcelの数式だけで作る方法。貼れる式、部署の偏りを数える表、班の番号が勝手に変わるのを止める方法。"><meta property="og:title" content="Excelで班分け・テーブル分けをする方法｜部署も人数も均等にする2つの数式"><meta property="og:description" content="名簿を並べ替えずに、同じ部署が固まらない班分けをExcelの数式だけで作る方法。貼れる式、部署の偏りを数える表、班の番号が勝手に変わるのを止める方法。"><meta property="og:type" content="article"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="site.css"></head><body data-p="table-excel"><header><div><a class="brand" href="./"><svg class="mark" viewBox="0 0 50 50" width="50" height="50" aria-hidden="true"><rect x="4" y="4" width="18" height="18" rx="4" fill="#7a3b2e"/><rect x="26" y="4" width="18" height="18" rx="4" fill="#7a3b2e"/><rect x="4" y="26" width="18" height="18" rx="4" fill="#7a3b2e"/><rect x="28" y="28" width="18" height="18" rx="4" fill="#d9952f" transform="rotate(12 37 37)"/></svg>並べる道具</a><a href="photo">写真報告書</a><a href="seat">席決め</a><a href="table">テーブル分け</a></div></header><main class=words><h1>Excelで班分けをする方法：部署も人数も均等に</h1>
+<p>くじ引きだけの班分けでは、同じ部署の人が 1 つの班に固まることがあります。次の 2 つの式なら、名簿を並べ替えずに、<strong>部署ごとの人数も、班の人数も、差が 1 人まで</strong>に収まります。</p>
+<p>20 人を 4 班に分ける例で説明します。</p>
+<h2>名簿と班の数を入れる</h2>
+<ol>
+<li>1 行目に見出しを書きます。A1「名前」、B1「部署」、C1「作業用」、D1「仮の班」、E1「班」です。</li>
+<li>A2 から B21 に名簿を貼ります。</li>
+<li>H1 に班の数を入れます。例では「4」です。</li>
+</ol>
+<p>部署が空いている人には「その他」と入れてください。空のままだとエラーになります。「営業部」と「営業」のような書き方の違いは、別の部署として数えられます。先にそろえておきます。</p>
+<h2>貼る式は 2 つ</h2>
+<p>C2 に次の式を入れ、C21 までコピーします。同じ部署の人に近い数を振り、部署の中の順番をくじで決める式です。</p>
+<pre tabindex="0">=MATCH(B2,$B$2:$B$21,0)+RAND()</pre>
+<p>D2 に次の式を入れ、D21 までコピーします。D 列に出た数が、仮の班の番号です。</p>
+<pre tabindex="0">=MOD(RANK(C2,$C$2:$C$21,1)-1,$H$1)+1</pre>
+<p>人数が違う時は、式の中の「21」を、名簿の最後の行に合わせます。人がいない行には式を入れません。F9 キーを押すと、分け直せます。</p>
+<h2>番号が決まったら、値にして固定する</h2>
+<p>数式のままだと、<strong>どこかに文字を入れるだけで班が変わります。</strong> 決まったら、次の順に固定します。</p>
+<ol>
+<li>D2 から D21 をコピーし、E2 を右クリックして、貼り付けのオプションの「値」を選びます。</li>
+<li>A1 から E21 までを選び、「データ」タブの「並べ替え」を開きます。</li>
+<li>「先頭行をデータの見出しとして使用する」に印が付いているのを確かめ、「班」の小さい順に並べ替えます。</li>
+</ol>
+<p>貼り付けたとたんに D 列の番号は変わりますが、失敗ではありません。<strong>配るのは E 列の番号です。</strong></p>
+<h2>偏りがないか数える</h2>
+<p>H3 に部署の名前、G4 に班の番号「1」を入れ、H4 に次の式を入れます。人数が違う時は、この式の「21」も直します。</p>
+<pre tabindex="0">=COUNTIFS($B$2:$B$21,H$3,$E$2:$E$21,$G4)</pre>
+<p>部署を右へ、班の番号を下へ増やして式をコピーすると、どの班にどの部署が何人いるかの表になります。同じ部署の縦の列で、数の差が 1 以内なら偏りはありません。</p>
+<h2>この式でできないこと</h2>
+<ul>
+<li>1 人だけの部署は、F9 を押しても班が変わりません。変えたい時は、固定した後に手で入れ替えます。</li>
+<li>「この 2 人は別の班に」という条件は、式には入れられません。決まった後に、同じ部署の人どうしで入れ替えると、人数の釣り合いが崩れません。</li>
+<li>ばらせる項目は 1 つだけです。部署と年次の両方をばらしたい時は、大事な方で分けてから、目で見て直します。</li>
+<li>前回と同じ組み合わせを避けることはできません。</li>
+</ul>
+<p>この手順は、Windows の Excel で、20 人 4 班、37 人 6 班、30 人 4 班をそれぞれ 40 回分け直して確かめました。</p>
+<h2>式を使いたくない時は</h2>
+<p>下の道具なら、名前と部署の 2 列を Excel から貼り、卓の数を入れるだけで同じ分け方ができます。ブラウザーの中だけで動き、名簿を外へ送りません。</p>
+<p><a class="go" data-e="try" href="try-table">道具を開く（無料・登録なし）</a></p>
+<section class="card" id="product"><h2>テーブル分け</h2><p>名前と部署を貼ると、同じ部署が 1 つの卓に固まらないように分けます。すべて無料です。</p><p><a class="go" data-e="try" href="try-table">道具を開く（無料・登録なし）</a></p></section>
+<p>名簿を使う時は、会社や主催する団体の決まりに従ってください。</p><h2>あわせて読む</h2><ul><li><a href="table-mix">懇親会・研修のテーブル分け</a></li><li><a href="workshop-group">ワークショップの班分けの決め方</a></li></ul></main><footer><div><p>作った人：pepemaru（個人の開発者）。AI の補助を受けて作っています。<br>このサイトは、だれが何を見たかを数えていません。置き場所は GitHub Pages で、GitHub が安全のために、見に来た方の IP アドレスを記録します。道具の中に入れた内容は、どこにも送りません。<br>不具合や「こういう物がほしい」は、<a href="https://github.com/pepemaru-bot/naraberu/issues">GitHub の Issues</a> へ（だれでも読める場所です。お客様、児童・生徒、参加者の名前、名簿、写真は書かないでください。書き込みには GitHub の登録が要ります）。<br><a href="./">道具の一覧</a></p></div></footer></body></html>
