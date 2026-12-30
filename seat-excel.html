@@ -1,0 +1,30 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="https://pepemaru-bot.github.io/naraberu/seat-excel"><meta property="og:url" content="https://pepemaru-bot.github.io/naraberu/seat-excel"><title>Excelで席替えをする方法｜マクロなしの数式と、離したい2人の確かめ方</title><meta name="description" content="マクロが使えないパソコンでも、Excelの数式だけで席替え表を作れます。そのまま貼れる式、勝手に席が変わるのを止める方法、離したい2人が近くないかを調べる式。"><meta property="og:title" content="Excelで席替えをする方法｜マクロなしの数式と、離したい2人の確かめ方"><meta property="og:description" content="マクロが使えないパソコンでも、Excelの数式だけで席替え表を作れます。そのまま貼れる式、勝手に席が変わるのを止める方法、離したい2人が近くないかを調べる式。"><meta property="og:type" content="article"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="site.css"></head><body data-p="seat-excel"><header><div><a class="brand" href="./"><svg class="mark" viewBox="0 0 50 50" width="50" height="50" aria-hidden="true"><rect x="4" y="4" width="18" height="18" rx="4" fill="#7a3b2e"/><rect x="26" y="4" width="18" height="18" rx="4" fill="#7a3b2e"/><rect x="4" y="26" width="18" height="18" rx="4" fill="#7a3b2e"/><rect x="28" y="28" width="18" height="18" rx="4" fill="#d9952f" transform="rotate(12 37 37)"/></svg>並べる道具</a><a href="photo">写真報告書</a><a href="seat">席決め</a><a href="table">テーブル分け</a></div></header><main class=words><h1>Excelで席替えをする方法：マクロなしの数式</h1>
+<p>学校や会社のパソコンでは、マクロが禁止されていることがあります。席をくじ引きで並べるだけなら、数式だけでできます。30 人、横 6 席・縦 5 列の例で説明します。</p>
+<h2>どの Excel でも使える式</h2>
+<ol>
+<li>A1 に「名前」と書き、A2 から A31 に名簿を貼ります。</li>
+<li>B2 に次の式を入れ、B31 までコピーします。人がいない行には入れません。</li>
+</ol>
+<pre tabindex="0">=RAND()</pre>
+<ol start="3">
+<li>D2 に次の式を入れ、右へ I 列まで、下へ 6 行目までコピーします。</li>
+</ol>
+<pre tabindex="0">=IFERROR(INDEX($A$2:$A$31,MATCH(SMALL($B$2:$B$31,(ROW()-2)*6+COLUMN()-3),$B$2:$B$31,0)),"")</pre>
+<p>D2 から I6 が座席表になります。人数が少ない時は、終わりの席が空きます。F9 キーを押すたびに、席が変わります。</p>
+<p>横の人数を変える時は、式の中の「6」を変えます。式は必ず D2 から始めてください。ほかの場所から始めると計算がずれて、<strong>名簿の人が抜けることがあります。</strong>見出しや教壇を入れたい時は、値の貼り付けをした後に動かします。</p>
+<h2>新しい Excel なら 1 つの式で</h2>
+<p>Microsoft 365、Excel 2024、Web 版の Excel では、D2 に次の 1 つを入れるだけです。Excel 2021 とそれより前の Excel では使えません。</p>
+<pre tabindex="0">=WRAPROWS(SORTBY(A2:A31,RANDARRAY(ROWS(A2:A31))),6,"")</pre>
+<p>空いている行を入れると 0 と出るので、A31 を名簿の最後の行に合わせてください。</p>
+<h2>決まった席が、勝手に変わらないようにする</h2>
+<p>この方法の一番の落とし穴です。数式のままだと、<strong>どこかに文字を入れるだけで席が変わります。</strong> 決まったら、座席表を選んでコピーし、別の場所に「値の貼り付け」をしてください。印刷も、貼り付けた方を使います。</p>
+<h2>離したい 2 人が近くないか調べる</h2>
+<p>「どの Excel でも使える式」で作った表なら、K2 と L2 に 2 人の名前を入れ、M2 に次の式を入れます。前後左右と斜めの隣にいると「近い」と出ます。</p>
+<pre tabindex="0">=IF(COUNTIF($D$2:$I$6,K2)*COUNTIF($D$2:$I$6,L2)&lt;&gt;1,"名前を確認",IF(MAX(ABS(SUMPRODUCT(($D$2:$I$6=K2)*ROW($D$2:$I$6))-SUMPRODUCT(($D$2:$I$6=L2)*ROW($D$2:$I$6))),ABS(SUMPRODUCT(($D$2:$I$6=K2)*COLUMN($D$2:$I$6))-SUMPRODUCT(($D$2:$I$6=L2)*COLUMN($D$2:$I$6))))&lt;=1,"近い","離れています"))</pre>
+<p>「近い」と出たら、「離れています」に変わるまで F9 を押します。「名前を確認」と出た時は、名前の打ち間違いか、同じ名前の人がいます。同じ名前の人は、番号を付けて区別してください。</p>
+<h2>数式では大変になる時</h2>
+<p>1 組だけなら、F9 を数回押せば決まります。「前の席にしたい人が 3 人、離したい組が 2 つ」のように条件が重なると、何十回押しても決まらないことがあります。その時は、前の席の人を名簿から外して先に手で置き、残りの人だけを並べ替えると楽です。</p>
+<p>条件が 3 件までなら、下の道具で一度に決めることもできます。4 件以上ある時は、一部の席を先に手で決めてください。ブラウザーの中だけで動き、名簿を外へ送りません。名簿は Excel からコピーして貼れます。</p>
+<p><a class="go" data-e="try" href="try-seat">道具を開く（無料・クラス 1 つ、条件 3 件まで・登録なし）</a></p>
+<section class="card" id="product"><h2>席決め</h2><p>前の席、離す人、隣どうし。条件を満たす席を決め、ぶつかった条件を言葉で示します。クラス 1 つ、条件 3 件まで。無料です。</p><p><a class="go" data-e="try" href="try-seat">道具を開く（無料・クラス 1 つ、条件 3 件まで・登録なし）</a></p></section>
+<p>学校や職場で使う時は、その場所の決まりに従ってください。</p><h2>あわせて読む</h2><ul><li><a href="seat-plan">席決めで条件がぶつかる時の決め方</a></li><li><a href="seat-print">席替え表の先生向き・生徒向きの印刷方法</a></li><li><a href="seat-privacy">席替えサイトと個人情報の確かめ方</a></li></ul></main><footer><div><p>作った人：pepemaru（個人の開発者）。AI の補助を受けて作っています。<br>このサイトは、だれが何を見たかを数えていません。置き場所は GitHub Pages で、GitHub が安全のために、見に来た方の IP アドレスを記録します。道具の中に入れた内容は、どこにも送りません。<br>不具合や「こういう物がほしい」は、<a href="https://github.com/pepemaru-bot/naraberu/issues">GitHub の Issues</a> へ（だれでも読める場所です。お客様、児童・生徒、参加者の名前、名簿、写真は書かないでください。書き込みには GitHub の登録が要ります）。<br><a href="./">道具の一覧</a></p></div></footer></body></html>
