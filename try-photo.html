@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-g7yjTMdMyNoXVUmN7bLLJ5E3MNmEBMpjIh0m5xaS07A='; style-src 'sha256-eKN/hEy+/HiLE1m9TQehoOUL+qtbQZLqZHYLiUWRmRw=' 'sha256-Ddy47e9CVvdKxDAYwKd/a6T6U0jAs++UnnfHR63mQA8='; img-src data: blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-hx0Da36t13XhdAaiBBtnWKFq+3DCVEv05kkCpy03kDI='; style-src 'sha256-eKN/hEy+/HiLE1m9TQehoOUL+qtbQZLqZHYLiUWRmRw=' 'sha256-Ddy47e9CVvdKxDAYwKd/a6T6U0jAs++UnnfHR63mQA8='; img-src data: blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>作業写真報告書（試作）</title>
 <style>:root { color-scheme: light; font-family: 'Yu Gothic UI', 'Meiryo', sans-serif; color: #2b241d; background: #f4f2ef; font-size: 15px; }
@@ -536,17 +536,36 @@ function describe(gx, gy, w, h, px, py) {
     let n = 0; for (const v of d) n += v * v; n = Math.sqrt(n) || 1;
     for (let i = 0; i < 128; i++) d[i] = Math.min(d[i] / n, round ? 1 : .2);
   }
-  return d;
+  // The middle fields first: they carry most of the weight, so a poor match shows early.
+  const o = new Float32Array(128);
+  MIDDLE_FIRST.forEach((cell, at) => o.set(d.subarray(cell * 8, cell * 8 + 8), at * 8));
+  return o;
+}
+const MIDDLE_FIRST = [5, 6, 9, 10, 1, 2, 4, 7, 8, 11, 13, 14, 0, 3, 12, 15];
+// All descriptions of a picture in one row, with the length of what is still to come after 32 and after 64 numbers.
+function row(points) {
+  const n = points.length, d = new Float32Array(n * 128), rest32 = new Float32Array(n), rest64 = new Float32Array(n);
+  points.forEach((p, i) => {
+    d.set(p.d, i * 128); let s = 0;
+    for (let k = 127; k >= 32; k--) { s += p.d[k] * p.d[k]; if (k === 64) rest64[i] = Math.sqrt(s) + 1e-4; }
+    rest32[i] = Math.sqrt(s) + 1e-4;
+  });
+  return { d, rest32, rest64 };
 }
 function nearest(a, b) {
-  const out = [];
-  for (let i = 0; i < a.length; i++) {
-    let best = -1, second = -1, at = -1; const p = a[i].d;
-    for (let j = 0; j < b.length; j++) {
-      const q = b[j].d; let s = 0;
-      for (let k = 0; k < 128; k += 4) s += p[k] * q[k] + p[k + 1] * q[k + 1] + p[k + 2] * q[k + 2] + p[k + 3] * q[k + 3];
-      if (s > best) { if (at >= 0 && Math.hypot(b[at].x - b[j].x, b[at].y - b[j].y) > 6) second = best; best = s; at = j; }
-      else if (s > second && Math.hypot(b[at].x - b[j].x, b[at].y - b[j].y) > 6) second = s;
+  const out = [], A = a.row ??= row(a.points), B = b.row ??= row(b.points), P = A.d, Q = B.d, at2 = b.points, m = at2.length;
+  for (let i = 0; i < a.points.length; i++) {
+    let best = -1, second = -1, at = -1; const u = i * 128, r32 = A.rest32[i], r64 = A.rest64[i];
+    for (let j = 0; j < m; j++) {
+      const v = j * 128; let s = 0, k = 0;
+      for (; k < 32; k += 4) s += P[u + k] * Q[v + k] + P[u + k + 1] * Q[v + k + 1] + P[u + k + 2] * Q[v + k + 2] + P[u + k + 3] * Q[v + k + 3];
+      // Even a perfect rest could not reach the second best any more: the answer stays the same without looking further.
+      if (s + r32 * B.rest32[j] <= second) continue;
+      for (; k < 64; k += 4) s += P[u + k] * Q[v + k] + P[u + k + 1] * Q[v + k + 1] + P[u + k + 2] * Q[v + k + 2] + P[u + k + 3] * Q[v + k + 3];
+      if (s + r64 * B.rest64[j] <= second) continue;
+      for (; k < 128; k += 4) s += P[u + k] * Q[v + k] + P[u + k + 1] * Q[v + k + 1] + P[u + k + 2] * Q[v + k + 2] + P[u + k + 3] * Q[v + k + 3];
+      if (s > best) { if (at >= 0 && Math.hypot(at2[at].x - at2[j].x, at2[at].y - at2[j].y) > 6) second = best; best = s; at = j; }
+      else if (s > second && Math.hypot(at2[at].x - at2[j].x, at2[at].y - at2[j].y) > 6) second = s;
     }
     out.push({ i, j: at, far: Math.sqrt(Math.max(0, 2 - 2 * best)), ratio: Math.sqrt(Math.max(0, 2 - 2 * best)) / (Math.sqrt(Math.max(0, 2 - 2 * second)) || 1) });
   }
@@ -555,7 +574,7 @@ function nearest(a, b) {
 /** How many corners agree on one movement of the camera (shift, size, slight turn). 0: no sign of the same place. */
 function sameness(a, b) {
   if (a.points.length < 6 || b.points.length < 6) return 0;
-  const found = nearest(a.points, b.points).filter(m => m.ratio < .86 && m.far < .95).sort((x, y) => x.ratio - y.ratio).slice(0, 120);
+  const found = nearest(a, b).filter(m => m.ratio < .86 && m.far < .95).sort((x, y) => x.ratio - y.ratio).slice(0, 120);
   if (found.length < 4) return 0;
   const P = found.map(m => a.points[m.i]), Q = found.map(m => b.points[m.j]);
   let best = 0;
@@ -576,22 +595,62 @@ function sameness(a, b) {
 }
 /** Below this many agreeing corners the picture says nothing. Measured on test photos, see tests/match-results.md. */
 const SURE = 9;
+/** A pair is only sure when no other photo looks nearly as much like one of the two: rooms of one building are often twins. */
+const CLEAR = 1.6;
+/** When looks and the order of taking say the same, this much is enough. */
+const AGREED = 6;
+const PAUSE = 10 * 60000;
+
 /**
- * Pairs by what the photos show; what they do not tell is left to the order they were taken in.
- * same(i, j): agreeing corners of photos i and j. guess(rest): pairs of the rest by time. sure: ids of the pairs the photos themselves gave.
+ * Pairs by what the photos show, checked against the order they were taken in.
+ * same(i, j): agreeing corners of photos i and j. guess(rest): pairs of the rest by time.
+ * sure: ids of the pairs that need no second look. All others are only the best guess, and the page says so.
  */
 function pairByLook(photos, same, makeId, guess) {
-  const links = [];
-  for (let i = 0; i < photos.length; i++) for (let j = i + 1; j < photos.length; j++) { const n = same(i, j); if (n >= SURE) links.push({ i, j, n }); }
-  links.sort((a, b) => b.n - a.n || Math.abs(photos[a.i].time - photos[a.j].time) - Math.abs(photos[b.i].time - photos[b.j].time));
-  const used = new Set(), sure = new Set(), spots = [];
-  for (const { i, j } of links) {
-    if (used.has(i) || used.has(j)) continue;
-    used.add(i); used.add(j);
-    const first = photos[i].time < photos[j].time || photos[i].time === photos[j].time && i < j ? [i, j] : [j, i], id = makeId();
-    spots.push({ id, before: photos[first[0]].id, after: photos[first[1]].id, caption: '' }); sure.add(id);
+  const order = photos.map((_, i) => i).sort((a, b) => photos[a].time - photos[b].time || a - b), n = order.length;
+  const N = order.map(i => order.map(j => i === j ? 0 : same(Math.min(i, j), Math.max(i, j))));
+  // One long pause: everything before the work, then everything after it? A lunch break looks the same, so the pictures decide.
+  let cut = 0;
+  if (n > 3) {
+    const gaps = order.slice(1).map((i, k) => photos[i].time - photos[order[k]].time), at = gaps.indexOf(Math.max(...gaps));
+    const others = Math.max(0, ...gaps.filter((_, k) => k !== at));
+    if (gaps[at] >= PAUSE && gaps[at] > 2 * others && at > 0 && at < n - 2) {
+      let next = 0, across = 0;
+      for (let k = 0; k + 1 < n; k++) if (k !== at && N[k][k + 1] >= SURE) next++;
+      for (let i = 0; i <= at; i++) if (Math.max(...N[i].slice(at + 1)) >= SURE) across++;
+      if (across > next) cut = at + 1;
+    }
   }
-  spots.push(...guess(photos.filter((_, i) => !used.has(i))));
+  const may = (i, j) => i !== j && (!cut || (i < cut) !== (j < cut));
+  const rival = (i, j, able = may) => { let m = 0; for (let k = 0; k < n; k++) { if (k !== j && able(i, k)) m = Math.max(m, N[i][k]); if (k !== i && able(j, k)) m = Math.max(m, N[j][k]); } return m; };
+  const clear = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (may(i, j) && N[i][j] >= SURE && N[i][j] >= CLEAR * rival(i, j)) clear.push([i, j]);
+  // Do the clear pairs follow the order of taking? Then the order also speaks for the unclear ones.
+  const inOrder = cut ? (cut * 2 === n ? (i, j) => j - i === cut : null) : n % 2 ? null : (i, j) => i % 2 === 0 && j === i + 1;
+  const steady = inOrder && clear.length >= 3 && photos[order[0]].time < photos[order[n - 1]].time && clear.filter(([i, j]) => inOrder(i, j)).length >= .9 * clear.length;
+  const used = new Set(), sure = new Set(), spots = [];
+  const put = (i, j, safe) => {
+    if (used.has(i) || used.has(j)) return;
+    used.add(i); used.add(j); const id = makeId();
+    spots.push({ id, before: photos[order[Math.min(i, j)]].id, after: photos[order[Math.max(i, j)]].id, caption: '' });
+    if (safe) sure.add(id);
+  };
+  // What the pictures say clearly stands. The order only speaks for the rest, and is not called sure when another photo fits better.
+  // With a steady order it is known who is before and who is after: twins of one kind wait.
+  const roles = cut ? may : (i, j) => (i + j) % 2 === 1;
+  for (const [i, j] of clear) if (!steady || roles(i, j)) put(i, j, true);
+  if (steady) for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (inOrder(i, j) && may(i, j)) put(i, j, N[i][j] >= AGREED && N[i][j] >= rival(i, j, roles));
+  const maybe = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (may(i, j) && N[i][j] >= AGREED) maybe.push([i, j]);
+  maybe.sort(([a, b], [c, d]) => N[c][d] - N[a][b] || (b - a) - (d - c));
+  for (const [i, j] of maybe) put(i, j, false);
+  const left = order.map((_, k) => k).filter(k => !used.has(k)), some = ks => ks.map(k => photos[order[k]]);
+  if (!cut) spots.push(...guess(some(left)));
+  else {
+    // Never two from before the work, nor two from after it. As many on both sides: by their order; otherwise each stays alone.
+    const a = left.filter(k => k < cut), b = left.filter(k => k >= cut);
+    if (a.length === b.length) a.forEach((k, x) => put(k, b[x], false)); else for (const k of left) spots.push(...guess(some([k])));
+  }
   const when = new Map(photos.map(p => [p.id, p.time]));
   return { spots: spots.sort((a, b) => when.get(a.before ?? a.after) - when.get(b.before ?? b.after)), sure };
 }
@@ -761,7 +820,7 @@ async function makePairs(photos, way) {
 function howPaired(photos) {
   const ids = new Set(photos.map(p => p.id)), spots = project.spots.filter(s => ids.has(s.before) || ids.has(s.after)), ask = spots.filter(s => unsure.has(s.id)).length;
   if ($('way').value !== 'look') return '撮った順に組にしました。場所と作業前後をご確認ください。';
-  return ask ? `写真を見くらべて${spots.length - ask}組を作りました。残りの${ask}か所は「要確認」です。見くらべても分からなかったので、撮った順から置いています。` : `写真を見くらべて${spots.length}組を作りました。念のため、前後をご確認ください。`;
+  return ask ? `写真と撮った順から${spots.length - ask}組を作りました。残りの${ask}か所は「要確認」です。似た場所がほかにもあるか、写真だけでは決められなかった場所です。` : `写真と撮った順から${spots.length}組を作りました。念のため、場所と前後をご確認ください。`;
 }
 async function addPhotos(files) {
   if (busy || !files.length) return;
