@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ya3k8GEOCgwPBdPtcqVQKqUpYzlUFm5DKVcRW8CbsYU='; style-src 'sha256-eKN/hEy+/HiLE1m9TQehoOUL+qtbQZLqZHYLiUWRmRw=' 'sha256-KJah16qORFHahWXxc1vP2hlDTRImp6HeOU+1yh6adB4=' 'unsafe-hashes'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>席決め</title><style>:root{--ink:#26211c;--ink2:#676058;--line:#e2ddd5;--paper:#fbfbf8;--panel:#fff;--deep:#7a3b2e;--deep2:#efebe6;--warn:#9a4a12;--warn2:#fbf0e6;--board:#2c4a3f;font:16px/1.65 "BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100vh}button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer}button:hover{border-color:var(--deep)}button:disabled{color:#b1a38e;cursor:default;border-color:var(--line)}
+button.main{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:700}button.main:hover{background:#7a3b2e}button.quiet{border-color:transparent;background:none;color:var(--ink2);padding:8px 10px}
+:focus-visible{outline:3px solid #e0a43a;outline-offset:2px}input,select,textarea{min-height:44px;padding:8px 12px;border:1px solid #c9c0b2;border-radius:10px;background:#fff}textarea{width:100%;min-height:210px;line-height:1.7;resize:vertical}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--panel)}header h1{font-size:20px;margin:0 10px 0 0;letter-spacing:.08em}header .sp{flex:1}
+main{display:grid;grid-template-columns:372px minmax(0,1fr);align-items:start}aside{padding:18px 20px;border-right:1px solid var(--line);min-height:calc(100vh - 69px);background:var(--panel)}.work{padding:18px 24px;min-width:0}
+[role=tablist]{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:#f2f0ed;border-radius:12px;margin-bottom:16px}[role=tab]{border:0;background:none;border-radius:9px}[role=tab][aria-selected=true]{background:#fff;font-weight:700;box-shadow:0 1px 3px #0002}
+h2{font-size:16px;margin:18px 0 8px}aside p,.note{color:var(--ink2);font-size:14px;margin:6px 0 12px}label.row,.row{display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap}.row>span{min-width:92px}input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--deep)}
+.pick{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px;display:grid;grid-template-columns:1fr 1fr}.pick label{display:flex;gap:8px;align-items:center;min-height:40px;font-size:15px;overflow-wrap:anywhere}
+ul.rules{list-style:none;margin:0;padding:0}ul.rules li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}ul.rules li span{flex:1;overflow-wrap:anywhere;font-size:15px}
+.say{border-radius:12px;padding:12px 16px;margin:0 0 14px;background:var(--deep2);border:1px solid #d9d1c6}.say.bad{background:var(--warn2);border-color:#ecd0b5;color:#6d3410}.say ul{margin:6px 0 0;padding-left:22px}.say p{margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}.stage{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;overflow:auto}
+.board{background:var(--board);color:#f6f4f1;text-align:center;border-radius:6px;padding:6px;letter-spacing:.5em;text-indent:.5em;margin:0 auto 18px;width:72%}.flip .board{margin:18px auto 0;order:2}.class{display:flex;flex-direction:column;min-width:min-content}
+.grid{display:grid;gap:10px;justify-content:center}.seat{min-width:66px;width:100%;height:62px;min-height:0;padding:2px 4px;border:1.5px solid #beb2a1;border-radius:8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;font-size:15px;overflow:hidden;overflow-wrap:anywhere;text-align:center}
+.seat small{font-size:11.5px;color:var(--ink2)}.seat.off{border-style:dashed;color:#a4947c;background:repeating-linear-gradient(45deg,#f7f5f3 0 6px,#f0ede9 6px 12px)}.seat.empty{color:#a4947c;border-style:dotted}.seat[aria-pressed=true]{border:3px solid #c98a1c;background:#fff8e8;font-weight:700}
+details{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:4px 16px;background:#fff}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}table{border-collapse:collapse;width:100%;margin-bottom:12px}td{border-top:1px solid var(--line);padding:8px 6px}td:first-child{width:92px;font-weight:700}
+.show{position:fixed;inset:0;background:#f7f6f0;display:flex;flex-direction:column;padding:26px 34px;z-index:5}.show .class{flex:1;min-width:0}.show .board{font-size:22px;margin-bottom:26px}.show .grid{flex:1;gap:14px;grid-auto-rows:minmax(0,1fr)}.show .seat{height:auto;min-height:0;font-size:clamp(17px,2.1vw,34px);border-width:2px;font-weight:700}.show .bar{justify-content:center;margin:20px 0 0}
+.show .seat.shut{background:var(--deep);border-color:var(--deep);color:#ebe5dc}.seat.now{animation:open .5s ease-out}@keyframes open{from{transform:rotateX(80deg);opacity:.2}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.seat.now{animation:none}}
+.sheet{display:none}footer{padding:14px 24px;color:var(--ink2);font-size:13.5px;border-top:1px solid var(--line)}dialog{border:1px solid var(--line);border-radius:16px;padding:22px 24px;max-width:520px}dialog::backdrop{background:#0005}
+@media (max-width:1100px){main{grid-template-columns:320px minmax(0,1fr)}aside{padding:14px}.work{padding:14px}.seat{min-width:52px;font-size:14px}.grid{gap:7px}}@media (max-width:760px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);min-height:0}}
+@media print{@page{size:A4 landscape;margin:10mm}body>*:not(.sheet){display:none!important}.sheet{display:block;color:#000}.sheet h1{font-size:18px;margin:0 0 10px;display:flex;justify-content:space-between;font-weight:700}.sheet .board{background:#fff;color:#000;border:1.5px solid #000}.sheet .grid{gap:8px}.sheet .seat{border:1.2px solid #000;height:56px;font-size:15px;background:#fff;color:#000}.sheet .seat.off,.sheet .seat.empty{border:0;color:transparent;background:none}.sheet small{color:#000}}
+.first { font-weight: 600; }
+</style></head><body><div id="root"></div><input type="file" id="open" accept=".json,application/json" hidden><div class="sheet"></div><noscript>この道具には JavaScript が必要です。</noscript><script>(() => { 'use strict';
+globalThis.SEAT_TRIAL = true;
+// Seats for a class. No DOM, no network. A room is {rows, cols, off: [seat numbers not used]}; seat = row * cols + col, row 0 is at the blackboard.
+// People: [{id, name, mark}] ; rules: see RULES. plan: {personId: seat}.
+const secure = () => { const a = new Uint32Array(1); return n => { const top = Math.floor(2 ** 32 / n) * n; do crypto.getRandomValues(a); while (a[0] >= top); return a[0] % n; }; };
+/** For tests only: the same numbers again. */
+const seeded = s => n => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return Math.floor(((t ^ (t >>> 14)) >>> 0) / 2 ** 32 * n); };
+const shuffle = (list, rnd) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const seatsOf = room => Array.from({ length: room.rows * room.cols }, (_, i) => i).filter(i => !room.off.includes(i));
+const at = (room, s) => [Math.floor(s / room.cols), s % room.cols];
+/** Steps between two seats, a diagonal one counts as one. */
+const apart = (room, a, b) => { const [r, c] = at(room, a), [q, d] = at(room, b); return Math.max(Math.abs(r - q), Math.abs(c - d)); };
+/** Side by side with no aisle between: gaps holds the columns after which an aisle runs. */
+const beside = (room, a, b) => { const [r, c] = at(room, a), [q, d] = at(room, b); return r === q && Math.abs(c - d) === 1 && !(room.gaps || []).includes(Math.min(c, d)); };
+
+const name = (x, id) => x.names.get(id) ?? '？';
+const seatName = (room, s) => { const [r, c] = at(room, s); return `前から${r + 1}列目・左から${c + 1}番目`; };
+/** Each rule: whom it is about, whether a seat suits one person, whether two seats suit two people, and how a person says it. */
+const RULES = {
+  fixed: { one: (r, x, id, s) => s === r.seat, says: (r, x) => `${name(x, r.who[0])}は${seatName(x.room, r.seat)}` },
+  front: { one: (r, x, id, s) => at(x.room, s)[0] < r.n, says: (r, x) => `${r.who.map(i => name(x, i)).join('・')}は前から${r.n}列目まで` },
+  back: { one: (r, x, id, s) => at(x.room, s)[0] >= x.room.rows - r.n, says: (r, x) => `${r.who.map(i => name(x, i)).join('・')}は後ろから${r.n}列目まで` },
+  side: { one: (r, x, id, s) => r.cols.includes(at(x.room, s)[1]), says: (r, x) => `${r.who.map(i => name(x, i)).join('・')}は左から${r.cols.map(c => c + 1).join('・')}番目の列` },
+  away: { two: (r, x, a, b) => apart(x.room, a, b) >= r.n, says: (r, x) => `${r.who.map(i => name(x, i)).join('と')}は${r.n}席以上離す` },
+  near: { two: (r, x, a, b) => beside(x.room, a, b), says: (r, x) => `${r.who.map(i => name(x, i)).join('と')}は隣どうし` }
+};
+const says = (rule, x) => RULES[rule.kind].says(rule, x);
+const frame = (room, people) => ({ room, names: new Map(people.map(p => [p.id, p.name])), marks: new Map(people.map(p => [p.id, p.mark || ''])) });
+const pairs = who => who.flatMap((a, i) => who.slice(i + 1).map(b => [a, b]));
+
+/** Looks at a finished plan with nothing but the rules in hand: the search is never believed. */
+function check(room, people, rules, plan) {
+  const x = frame(room, people), free = new Set(seatsOf(room)), used = new Set(), whole = people.every(p => { const s = plan[p.id]; const ok = free.has(s) && !used.has(s); used.add(s); return ok; });
+  return { whole, rules: rules.map(r => ({ rule: r, says: says(r, x), ok: whole && (RULES[r.kind].one ? r.who.every(i => RULES[r.kind].one(r, x, i, plan[i])) : pairs(r.who).every(([a, b]) => RULES[r.kind].two(r, x, plan[a], plan[b]))) })) };
+}
+/** Wishes, counted and never forced: seats and neighbours of last time, front rows held often, the same mark side by side. */
+function wishes(room, people, plan, past = [], want = {}) {
+  const x = frame(room, people), last = past[0]?.plan, n = { seat: 0, neighbour: 0, front: 0, mark: 0 }, by = new Map(people.map(p => [plan[p.id], p.id]));
+  const often = id => past.slice(0, 5).filter(h => h.plan[id] !== undefined && Math.floor(h.plan[id] / h.cols) < 2).length;
+  for (const p of people) {
+    const s = plan[p.id];
+    if (last && past[0].cols === room.cols && last[p.id] === s) n.seat++;
+    if (at(room, s)[0] < 2 && often(p.id) >= 2) n.front += often(p.id) - 1;
+    const q = by.get(s + 1);
+    if (q === undefined || !beside(room, s, s + 1)) continue;
+    if (last && last[p.id] !== undefined && last[q] !== undefined && beside({ ...room, cols: past[0].cols, gaps: past[0].gaps }, last[p.id], last[q])) n.neighbour++;
+    if (want.mix && x.marks.get(p.id) && x.marks.get(p.id) === x.marks.get(q)) n.mark++;
+  }
+  return n;
+}
+const cost = n => n.seat * 3 + n.neighbour * 3 + n.front * 2 + n.mark;
+
+/** A plan that keeps every rule, or null. Fewest choices first; seats in random order, so nothing is preferred. */
+function search(room, people, rules, rnd, limit, until) {
+  const x = frame(room, people), seats = seatsOf(room), two = new Map(people.map(p => [p.id, []])), can = new Map();
+  for (const p of people) can.set(p.id, seats.filter(s => rules.every(r => !RULES[r.kind].one || !r.who.includes(p.id) || RULES[r.kind].one(r, x, p.id, s))));
+  for (const r of rules) if (RULES[r.kind].two) for (const [a, b] of pairs(r.who)) { two.get(a)?.push([b, r]); two.get(b)?.push([a, r]); }
+  const bound = people.filter(p => two.get(p.id).length || can.get(p.id).length < seats.length), plan = {}, used = new Set(); let steps = 0;
+  const open = id => can.get(id).filter(s => !used.has(s) && two.get(id).every(([o, r]) => plan[o] === undefined || RULES[r.kind].two(r, x, s, plan[o])));
+  const place = left => {
+    if (!left.length) return true;
+    if (++steps > limit || steps % 64 === 0 && Date.now() > until) throw new Error('long');
+    let best = null, few = null;
+    for (const id of left) { const o = open(id); if (!o.length) return false; if (!few || o.length < few.length || o.length === few.length && two.get(id).length > two.get(best).length) { best = id; few = o; } }
+    for (const s of shuffle(few, rnd)) { plan[best] = s; used.add(s); if (place(left.filter(i => i !== best))) return true; delete plan[best]; used.delete(s); }
+    return false;
+  };
+  if (people.length > seats.length || !place(shuffle(bound.map(p => p.id), rnd))) return null;
+  const rest = shuffle(seats.filter(s => !used.has(s)), rnd); for (const p of people) if (plan[p.id] === undefined) plan[p.id] = rest.pop();
+  return plan;
+}
+const tried = (room, people, rules, rnd, until) => { for (let i = 0; i < 4 && (!i || Date.now() < until); i++) try { return { plan: search(room, people, rules, rnd, 15000, until) }; } catch (e) { if (e.message !== 'long') throw e; } return { plan: null, long: true }; };
+
+/**
+ * {ok, plan, report, wishes} or {ok: false, why, clash}: clash holds rules that cannot all be kept together; leaving out any one of them would do
+ * as far as these are concerned. Several plans are made and the one with the fewest broken wishes is taken.
+ */
+function solve({ room, people, rules, past = [], want = {}, rnd = secure(), tries = 40, now = () => Date.now(), budgetMs = 700, hardMs = 1500 }) {
+  const seats = seatsOf(room), known = new Set(people.map(p => p.id));
+  if (!people.length) return { ok: false, why: '名簿が空です。', clash: [] };
+  if (people.length > seats.length) return { ok: false, why: `席が${people.length - seats.length}つ足りません（${people.length}人に対して${seats.length}席）。`, clash: [] };
+  const own = rules.map(r => ({ ...r, who: r.who.filter(i => known.has(i)) })).filter(r => r.who.length > (RULES[r.kind].two ? 1 : 0));
+  const first = tried(room, people, own, rnd, Date.now() + hardMs);
+  if (!first.plan) {
+    if (first.long) return { ok: false, why: '条件が複雑で、時間内に見つけられませんでした。条件を減らすか、もう一度お試しください。', clash: [] };
+    let clash = own, rough = false; const until = Date.now() + hardMs;
+    for (const r of own) { if (Date.now() > until) { rough = true; break; } const less = clash.filter(q => q !== r), t = tried(room, people, less, rnd, until); if (t.long) rough = true; else if (!t.plan) clash = less; }
+    const x = frame(room, people); return { ok: false, why: rough ? 'すべての条件を同時には満たせません。次の中に、ぶつかっている条件があります。' : 'この条件は同時には満たせません。どれか一つをゆるめてください。', clash: clash.map(r => ({ rule: rules.find(q => q.id === r.id) ?? r, says: says(r, x) })) };
+  }
+  const start = now(), wanted = past.length || want.mix; let best = first.plan, w = wishes(room, people, best, past, want);
+  for (let i = 0; wanted && i < tries && cost(w) > 0 && now() - start < budgetMs; i++) {
+    let plan = i ? tried(room, people, own, rnd, start + budgetMs).plan : best; if (!plan) continue;
+    let c = cost(wishes(room, people, plan, past, want));                    // then small swaps, each looked at with the rules
+    for (let k = 0; k < 250 && c > 0; k++) {
+      const a = people[rnd(people.length)].id, s = seats[rnd(seats.length)], b = people.find(p => plan[p.id] === s)?.id; if (a === b) continue;
+      const next = { ...plan, [a]: s }; if (b !== undefined) next[b] = plan[a];
+      const d = cost(wishes(room, people, next, past, want)); if (d <= c && check(room, people, own, next).rules.every(r => r.ok)) { plan = next; c = d; }
+      if (now() - start > budgetMs) break;
+    }
+    if (c < cost(w)) { best = plan; w = wishes(room, people, best, past, want); }
+  }
+  const report = check(room, people, own, best); if (!report.whole || report.rules.some(r => !r.ok)) return { ok: false, why: '検算に通らなかったため、この結果は使いません。もう一度お試しください。', clash: [] };
+  return { ok: true, plan: best, report: report.rules, wishes: w };
+}
+
+// The class as it is kept: made, read and checked here. No DOM. Nothing leaves this file but plain values.
+
+const FORMAT = 1, MOST = { classes: 30, people: 100, rules: 80, past: 10, side: 10 };
+let n = 0;
+const id = () => `${Date.now().toString(36)}${(n++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const newClass = (name = '1組') => ({ id: id(), name, people: [], room: { rows: 6, cols: 6, off: [], gaps: [1, 3] }, rules: [], want: { last: true, mix: false }, plan: null, past: [] });
+const fresh = () => { const c = newClass(); return { format: FORMAT, classes: [c], open: c.id }; };
+const text = (v, most) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, most) : '';
+const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+const bad = why => { throw new Error(why); };
+
+/** One person a line; from a sheet the cells are parted by tabs. A cell of digits only is the number, a last short cell of 男/女/A/B… the mark. */
+function readNames(words, before = []) {
+  const out = [], notes = [], seen = new Map();
+  for (const line of words.split(/\r?\n/)) {
+    const cells = line.split(/[\t,，]/).map(c => text(c, 30)).filter(Boolean); if (!cells.length) continue;
+    const no = cells.length > 1 && /^[0-9０-９]{1,3}$/.test(cells[0]) ? cells.shift().normalize('NFKC') : '';
+    const mark = cells.length > 1 && /^(男子?|女子?|[A-Za-zＡ-Ｚａ-ｚ])$/.test(cells.at(-1)) ? cells.pop().normalize('NFKC').replace('子', '').toUpperCase() : '';
+    const who = cells.join(' '); if (!who) continue;
+    if (out.length >= MOST.people) { notes.push(`${MOST.people}人までです。それより後の行は入れていません。`); break; }
+    seen.set(who, (seen.get(who) || 0) + 1);
+    const same = before.filter(p => p.name === who); out.push({ id: same[seen.get(who) - 1]?.id ?? id(), name: who, no, mark });       // the same name keeps its rules and its past
+  }
+  const twice = [...seen].filter(([, k]) => k > 1).map(([w]) => w); if (twice.length) notes.push(`同じ名前があります：${twice.join('、')}。見分けられる書き方にすると安全です。`);
+  return { people: out, notes };
+}
+const writeNames = people => people.map(p => [p.no, p.name, p.mark].filter(Boolean).join('\t')).join('\n');
+
+/** Whatever comes from a file or from the store is looked at field by field; anything odd refuses the whole of it, and what was there stays. */
+function readAll(raw) {
+  let d; try { d = JSON.parse(raw); } catch { bad('ファイルの形式を読み取れません。'); }
+  if (!d || typeof d !== 'object' || d.format !== FORMAT || !Array.isArray(d.classes) || !d.classes.length || d.classes.length > MOST.classes) bad('この道具のファイルではないか、別の版のファイルです。');
+  const ids = new Set(), key = v => typeof v === 'string' && /^[a-z0-9]{1,40}$/.test(v) ? v : bad('ファイルの内容が壊れています。');
+  const classes = d.classes.map(c => {
+    if (!c || !Array.isArray(c.people) || c.people.length > MOST.people || !c.room || !whole(c.room.rows, 1, MOST.side) || !whole(c.room.cols, 1, MOST.side)) bad('ファイルの内容が壊れています。');
+    const cid = key(c.id); if (ids.has(cid)) bad('ファイルの内容が壊れています。'); ids.add(cid);
+    const size = c.room.rows * c.room.cols, list = (v, hi) => Array.isArray(v) && v.every(k => whole(k, 0, hi)) ? [...new Set(v)] : bad('ファイルの内容が壊れています。');
+    const room = { rows: c.room.rows, cols: c.room.cols, off: list(c.room.off, size - 1), gaps: list(c.room.gaps, MOST.side) };
+    const people = c.people.map(p => ({ id: key(p?.id), name: text(p.name, 30) || bad('ファイルの内容が壊れています。'), no: text(p.no, 3), mark: text(p.mark, 2) })), known = new Set(people.map(p => p.id));
+    if (known.size !== people.length) bad('ファイルの内容が壊れています。');
+    if (Array.isArray(c.rules) && c.rules.length > MOST.rules) bad(`条件が ${MOST.rules} 件を超えています。`);
+    const rules = (Array.isArray(c.rules) ? c.rules : []).map(r => rule(r, room, known) ? { id: key(r.id), kind: r.kind, who: [...r.who], ...('n' in r ? { n: r.n } : {}), ...('seat' in r ? { seat: r.seat } : {}), ...('cols' in r ? { cols: [...r.cols] } : {}) } : bad('ファイルの条件が壊れています。'));
+    const plan = (v, most) => v === null || v === undefined ? null : typeof v === 'object' && Object.entries(v).length <= MOST.people && Object.entries(v).every(([k, s]) => /^[a-z0-9]{1,40}$/.test(k) && whole(s, 0, most)) ? { ...v } : bad('ファイルの内容が壊れています。');
+    const past = (Array.isArray(c.past) ? c.past : []).slice(0, MOST.past).map(h => h && whole(h.cols, 1, MOST.side) ? { at: text(h.at, 30), cols: h.cols, gaps: list(h.gaps ?? [], MOST.side), plan: plan(h.plan, 99) ?? {} } : bad('ファイルの記録が壊れています。'));
+    const now = plan(c.plan, size - 1);
+    if (now && (Object.keys(now).length !== known.size || Object.keys(now).some(k => !known.has(k)) || new Set(Object.values(now)).size !== known.size || Object.values(now).some(s => room.off.includes(s)))) bad('ファイルの座席が名簿と合いません。');
+    return { id: cid, name: text(c.name, 30) || 'クラス', people, room, rules, want: { last: c.want?.last !== false, mix: c.want?.mix === true }, plan: now, past };
+  });
+  return { format: FORMAT, classes, open: ids.has(d.open) ? d.open : classes[0].id };
+}
+function rule(r, room, known) {
+  const size = room.rows * room.cols;
+  return !!r && Object.hasOwn(RULES, r.kind) && Array.isArray(r.who) && r.who.length > 0 && new Set(r.who).size === r.who.length && r.who.every(i => known.has(i)) &&
+    (r.kind === 'fixed' ? r.who.length === 1 && whole(r.seat, 0, size - 1) : r.kind === 'side' ? Array.isArray(r.cols) && r.cols.length > 0 && r.cols.every(c => whole(c, 0, room.cols - 1)) :
+      r.kind === 'near' ? r.who.length === 2 : r.kind === 'away' ? r.who.length > 1 && whole(r.n, 2, 4) : whole(r.n, 1, room.rows));
+}
+/** After people left or the room shrank: rules that no longer mean anything go, and the caller says how many. */
+function tidy(c) {
+  const known = new Set(c.people.map(p => p.id)), before = c.rules.length, size = c.room.rows * c.room.cols;
+  c.room.off = c.room.off.filter(s => s < size); c.room.gaps = c.room.gaps.filter(g => g < c.room.cols - 1);
+  c.rules = c.rules.map(r => ({ ...r, who: r.who.filter(i => known.has(i)), ...(r.cols ? { cols: r.cols.filter(k => k < c.room.cols) } : {}), ...(r.n && r.kind !== 'away' ? { n: Math.min(r.n, c.room.rows) } : {}) })).filter(r => rule(r, c.room, known) && !(r.kind === 'fixed' && c.room.off.includes(r.seat)));
+  if (c.plan && (Object.keys(c.plan).length !== known.size || Object.entries(c.plan).some(([k, s]) => !known.has(k) || s >= size || c.room.off.includes(s)))) c.plan = null;
+  return before - c.rules.length;
+}
+/** A cell that a sheet would take for a formula gets a mark in front. */
+const cell = v => { const s = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v; return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; };
+function csv(c, from = 'teacher') {
+  const by = new Map(Object.entries(c.plan || {}).map(([k, s]) => [s, c.people.find(p => p.id === k)?.name ?? ''])), rows = [];
+  for (let r = 0; r < c.room.rows; r++) rows.push(Array.from({ length: c.room.cols }, (_, k) => cell(by.get(r * c.room.cols + k) ?? '')));
+  return '\ufeff' + (from === 'teacher' ? rows.reverse().map(r => r.reverse()) : rows).map(r => r.join(',')).join('\r\n') + '\r\n';
+}
+
+
+
+const TRIAL = globalThis.SEAT_TRIAL === true, KEY = TRIAL ? 'sekigime-trial' : 'sekigime', RULES_IN_TRIAL = 3;
+const $ = s => document.querySelector(s);
+/** Everything on the page is made here: words only ever become text. */
+function el(tag, more = {}, ...kids) { const n = document.createElement(tag); for (const [k, v] of Object.entries(more)) k.startsWith('on') ? n.addEventListener(k.slice(2), v) : k in n && k !== 'list' && typeof v !== 'string' || ['className', 'value', 'textContent', 'htmlFor'].includes(k) ? n[k] = v : n.setAttribute(k, v); n.append(...kids.flat().filter(x => x !== null && x !== false && x !== undefined)); return n; }
+let all = fresh(), tab = 'names', view = 'pupil', chosen = null, message = null, before = [], who = new Set(), kind = 'away', kept = '', draft = null;
+const now = () => all.classes.find(c => c.id === all.open);
+const person = (c, i) => c.people.find(p => p.id === i);
+
+let locked = false, seen = null;                      // seen: what this window last read or wrote in the store
+try { const raw = seen = localStorage.getItem(KEY); if (raw) all = readAll(raw); } catch { locked = true; message = { bad: true, text: '前に保存した内容を読み取れませんでした。元の記録には手を付けていません。書き出したファイルがあれば「読み込む」で戻せます。続けて使うと、この先の内容はファイルへの書き出しで残してください。' }; }
+function save() {
+  if (locked) return void (kept = 'このブラウザーには保存していません。「ファイルに書き出す」で残してください。');
+  try {
+    if (localStorage.getItem(KEY) !== seen) { kept = 'この窓の変更は保存していません。'; message = { bad: true, text: '別の窓で内容が変わったため、この窓の変更は保存していません。残したいときは「ファイルに書き出す」、別の窓の内容に合わせるときは、この画面を読み込み直してください。' }; return; }
+    const s = JSON.stringify(all); localStorage.setItem(KEY, s); if (localStorage.getItem(KEY) !== s) throw 0; seen = s; kept = `このブラウザーに保存しました（${new Date().toLocaleTimeString('ja-JP', { hour: 'numeric', minute: '2-digit' })}）`; }
+  catch { kept = '保存できませんでした。「ファイルに書き出す」で残してください。'; message = { bad: true, text: 'このブラウザーに保存できませんでした。閉じると消えます。「ファイルに書き出す」で残してください。' }; }
+}
+/** Every step is kept whole (list, room, rules, seats), so that a step back never reads old seat numbers in a new room. */
+const mark = c => { before.push({ c: c.id, was: JSON.stringify({ people: c.people, room: c.room, rules: c.rules, want: c.want, plan: c.plan }) }); if (before.length > 40) before.shift(); };
+const lost = (had, c, gone) => { const t = [had && !c.plan && 'いまの席は外れました。', gone && `あてはまる人や席がなくなった条件を ${gone} 件外しました。`].filter(Boolean); return t.length ? `${t.join('')}「一つ戻す」で戻せます。` : ''; };
+const change = f => { const c = now(), had = c.plan; mark(c); f(c); const t = lost(had, c, tidy(c)); message = t ? { text: t } : null; chosen = null; save(); draw(); };
+/** Names typed and not yet taken over count before anything that would lose them. */
+const settle = () => { if (draft !== null) takeNames(); };
+
+/** The seats as somebody sees them. from: 'pupil' the blackboard above; 'teacher' turned round, the blackboard below. */
+function seats(c, { from = view, cell, room = c.room }) {
+  const cols = []; for (let i = 0; i < room.cols; i++) { cols.push(i); if (room.gaps.includes(i) && i < room.cols - 1) cols.push(null); } if (from === 'teacher') cols.reverse();
+  const rows = Array.from({ length: room.rows }, (_, r) => from === 'teacher' ? room.rows - 1 - r : r), grid = el('div', { className: 'grid' }); grid.style.gridTemplateColumns = cols.map(x => x === null ? 'minmax(10px,26px)' : 'minmax(0,128px)').join(' ');
+  for (const r of rows) for (const k of cols) grid.append(k === null ? el('i') : cell(r * room.cols + k));
+  return el('div', { className: `class${from === 'teacher' ? ' flip' : ''}` }, el('div', { className: 'board' }, '黒板'), grid);
+}
+const holder = c => new Map(Object.entries(c.plan || {}).map(([k, s]) => [s, person(c, k)]));
+const place = (c, s) => `前から${Math.floor(s / c.room.cols) + 1}列目、左から${s % c.room.cols + 1}番目`;
+
+function run() {
+  const c = now(); if (draft !== null && !takeNames()) return;
+  const o = solve({ room: c.room, people: c.people, rules: c.rules, past: c.want.last ? c.past : [], want: c.want });
+  if (!o.ok) { message = { bad: true, text: o.why, list: o.clash.map(x => x.says) }; return draw(); }
+  mark(c);
+  const w = o.wishes, soft = [w.seat && `前回と同じ席が${w.seat}人`, w.neighbour && `前回と同じ隣が${w.neighbour}組`, w.front && `最近前の席が多い人がまた前（${w.front}）`, w.mark && `同じ印が隣どうし${w.mark}組`].filter(Boolean);
+  c.plan = o.plan; chosen = null; message = { text: c.rules.length ? `条件 ${c.rules.length} 件をすべて満たしています（決めた後に、別の手順で確かめました）。` : '席を決めました。', list: soft.length ? [`できれば避けたいこと：${soft.join('、')}`] : [] }; save(); draw(); $('#again')?.focus();
+}
+function keep() { const c = now(); if (!c.plan) return; const last = c.past[0]; if (last && JSON.stringify(last.plan) === JSON.stringify(c.plan)) return void say('この席は、もう記録してあります。'); c.past = [{ at: new Date().toLocaleDateString('ja-JP'), cols: c.room.cols, gaps: [...c.room.gaps], plan: { ...c.plan } }, ...c.past].slice(0, 10); save(); say('この席を記録しました。次の席替えで、同じ席や同じ隣を避けるために使います。'); }
+const say = (text, bad = false) => { message = { text, bad }; draw(); };
+function tap(s) {
+  const c = now(); if (!c.plan) return change(d => { d.room.off = d.room.off.includes(s) ? d.room.off.filter(x => x !== s) : [...d.room.off, s]; });
+  if (c.room.off.includes(s)) return;
+  if (chosen === null) { if (!holder(c).has(s)) return; chosen = s; return draw(); }
+  if (chosen === s) { chosen = null; return draw(); }
+  const by = holder(c), a = by.get(chosen), b = by.get(s), plan = { ...c.plan, [a.id]: s }; if (b) plan[b.id] = chosen;
+  mark(c); c.plan = plan; chosen = null; const broken = check(c.room, c.people, c.rules, plan).rules.filter(r => !r.ok);
+  message = broken.length ? { bad: true, text: `${a.name}${b ? `と${b.name}を入れ替え` : 'を動かし'}ました。満たさなくなった条件があります。`, list: broken.map(r => r.says) } : { text: `${a.name}${b ? `と${b.name}を入れ替え` : 'を動かし'}ました。${c.rules.length ? '条件はすべて満たしたままです。' : ''}` }; save(); draw();
+}
+function back() { const k = before.findLastIndex(b => b.c === all.open); if (k < 0) return; const [b] = before.splice(k, 1), c = now(); Object.assign(c, JSON.parse(b.was)); draft = null; who.clear(); chosen = null; message = { text: '一つ戻しました。' }; save(); draw(); }
+
+// ---- left: the list, the room, the rules
+function takeNames() { const c = now(), had = c.plan, r = readNames(draft, c.people); draft = null; if (JSON.stringify(r.people) === JSON.stringify(c.people)) return true; mark(c); c.people = r.people; const t = lost(had, c, tidy(c)); message = r.notes.length || t ? { bad: true, text: [...r.notes, t].filter(Boolean).join(' ') } : null; save(); return true; }
+const pane = {
+  names: c => [!c.people.length && el('p', { className: 'first' }, '① ここに名簿を貼る　② 右上の「席を決める」　③ できた席を印刷か発表。条件（離す、前にする）は、あとから足せます。'), el('p', {}, '1 行に 1 人。Excel や名簿からの貼り付けもできます。番号と印（男・女・A など）は、あれば自動で分けます。'), el('textarea', { id: 'names', value: draft ?? writeNames(c.people), spellcheck: 'false', 'aria-label': '名簿', placeholder: '例）\n1\t見本 一郎\n2\t見本 二子', oninput: e => { draft = e.target.value; $('#count').textContent = `${readNames(draft).people.length} 人（まだ反映していません）`; } }),
+    el('div', { className: 'row' }, el('b', { id: 'count' }, `${(draft === null ? c.people : readNames(draft).people).length} 人${draft === null ? '' : '（まだ反映していません）'}`), el('button', { onclick: () => { draft ??= $('#names').value; takeNames(); draw(); } }, '名簿を反映'), !c.people.length && el('button', { onclick: () => { draft = Array.from({ length: 32 }, (_, i) => `${i + 1}\t見本 ${String(i + 1).padStart(2, '0')}\t${i % 2 ? 'A' : 'B'}`).join('\n'); takeNames(); draw(); } }, '見本の名簿で試す')), el('p', {}, '名前は、この端末の外へ送られません。通信をしない作りです。')],
+  room: c => [...[['rows', '前後（列の深さ）'], ['cols', '左右（横の数）']].map(([k, t]) => el('label', { className: 'row' }, el('span', {}, t), el('select', { value: '', onchange: e => change(d => { const o = d.room.cols; d.room[k] = +e.target.value; if (k === 'cols') { d.room.off = d.room.off.map(s => [Math.floor(s / o), s % o]).filter(x => x[1] < d.room.cols).map(x => x[0] * d.room.cols + x[1]); d.rules = d.rules.map(r => r.kind !== 'fixed' ? r : { ...r, seat: r.seat % o < d.room.cols ? Math.floor(r.seat / o) * d.room.cols + r.seat % o : -1 }); if (d.plan) { const p = Object.entries(d.plan); d.plan = p.every(([, s]) => s % o < d.room.cols) ? Object.fromEntries(p.map(([i, s]) => [i, Math.floor(s / o) * d.room.cols + s % o])) : null; } } }) }, Array.from({ length: 10 }, (_, i) => el('option', { value: String(i + 1), selected: c.room[k] === i + 1 }, String(i + 1)))))),
+    el('h2', {}, '通路'), el('p', {}, '通路をはさんだ席は「隣」に数えません。'), el('div', { className: 'pick' }, Array.from({ length: c.room.cols - 1 }, (_, g) => el('label', {}, el('input', { type: 'checkbox', checked: c.room.gaps.includes(g), onchange: e => change(d => { d.room.gaps = e.target.checked ? [...d.room.gaps, g] : d.room.gaps.filter(x => x !== g); }) }), `${g + 1} と ${g + 2} の間`))),
+    el('h2', {}, '使わない席'), el('p', {}, c.plan ? '席を決めた後は、席を押すと人の入れ替えになります。使わない席を変えるには、いまの席を一度外してください。' : '右の教室で席を押すと、使う・使わないが切り替わります。'), c.plan && el('button', { onclick: () => change(d => { d.plan = null; }) }, 'いまの席を外す'), el('p', {}, `使う席 ${c.room.rows * c.room.cols - c.room.off.length}、名簿 ${c.people.length} 人`)],
+  rules: c => {
+    if (!c.people.length) return [el('p', {}, '先に名簿を入れてください。')];
+    const NAMES = { away: '離す', near: '隣どうしにする', front: '前のほうにする', back: '後ろのほうにする', side: '左右の列を決める', fixed: '席を決めておく' }, x = { room: c.room, names: new Map(c.people.map(p => [p.id, p.name])) }, extra = { away: [[2, '2席以上（まわりの8席に入らない）'], [3, '3席以上'], [4, '4席以上']], front: Array.from({ length: c.room.rows }, (_, i) => [i + 1, `前から${i + 1}列目まで`]), back: Array.from({ length: c.room.rows }, (_, i) => [i + 1, `後ろから${i + 1}列目まで`]) };
+    extra.side = Array.from({ length: c.room.cols }, (_, i) => [i, `左から${i + 1}番目`]); extra.fixed = Array.from({ length: c.room.rows * c.room.cols }, (_, s) => [s, place(c, s)]).filter(([s]) => !c.room.off.includes(s));
+    const most = { near: 2, fixed: 1 }[kind] ?? 99, least = { away: 2, near: 2 }[kind] ?? 1;
+    return [el('ul', { className: 'rules' }, c.rules.map(r => el('li', {}, el('span', {}, says(r, x)), el('button', { className: 'quiet', 'aria-label': `条件を外す：${says(r, x)}`, onclick: () => change(d => { d.rules = d.rules.filter(q => q.id !== r.id); }) }, '外す')))), !c.rules.length && el('p', {}, '条件はまだありません。なくても席替えできます。'),
+      el('h2', {}, '条件を足す'), el('select', { id: 'kind', 'aria-label': '条件の種類', onchange: e => { kind = e.target.value; who.clear(); draw(); $('#kind').focus(); } }, Object.entries(NAMES).map(([k, t]) => el('option', { value: k, selected: k === kind }, t))),
+      extra[kind] && el('div', { className: 'row' }, el('select', { id: 'more', 'aria-label': '範囲' }, extra[kind].map(([v, t]) => el('option', { value: String(v), selected: kind === 'front' && v === 2 }, t)))),
+      el('p', {}, kind === 'away' ? '2 人以上。選んだ全員をたがいに離します。' : kind === 'near' ? '2 人。通路をはさまない隣にします。' : kind === 'fixed' ? '1 人。' : '1 人以上。'),
+      el('div', { className: 'pick' }, c.people.map(p => el('label', {}, el('input', { type: 'checkbox', checked: who.has(p.id), onchange: e => { e.target.checked ? who.add(p.id) : who.delete(p.id); $('#add').disabled = who.size < least || who.size > most; } }), p.name))),
+      el('div', { className: 'row' }, el('button', { id: 'add', disabled: who.size < least || who.size > most, onclick: () => { if (TRIAL && c.rules.length >= RULES_IN_TRIAL) return say(`条件は ${RULES_IN_TRIAL} 件までです。`, true); if (c.rules.length >= MOST.rules) return say(`条件は ${MOST.rules} 件までです。`, true); const v = +($('#more')?.value ?? 0), r = { id: id(), kind, who: [...who] }; if (kind === 'fixed') r.seat = v; else if (kind === 'side') r.cols = [v]; else if (kind !== 'near') r.n = v; who.clear(); change(d => d.rules.push(r)); } }, 'この条件を足す')),
+      el('h2', {}, 'できれば'), el('label', { className: 'row' }, el('input', { type: 'checkbox', checked: c.want.last, disabled: TRIAL, onchange: e => change(d => { d.want.last = e.target.checked; }) }), TRIAL ? '前回と同じ席・隣を避ける（この道具にはありません）' : `前回と同じ席・隣を避け、前の席の続きすぎを減らす（記録 ${c.past.length} 回）`),
+      el('label', { className: 'row' }, el('input', { type: 'checkbox', checked: c.want.mix, onchange: e => change(d => { d.want.mix = e.target.checked; }) }), '同じ印の人を隣どうしにしない')];
+  }
+};
+
+// ---- the page
+function draw() {
+  const c = now(), by = holder(c), report = c.plan ? check(c.room, c.people, c.rules, c.plan).rules : [], focus = document.activeElement?.id;
+  $('#root').replaceChildren(
+    el('header', {}, el('h1', {}, '席決め'), TRIAL ? el('span', {}, '条件 3 件まで') : el('select', { 'aria-label': 'クラス', onchange: e => { const to = e.target.value; settle(); all.open = to; who.clear(); draft = null; chosen = null; message = null; save(); draw(); } }, all.classes.map(k => el('option', { value: k.id, selected: k.id === all.open }, k.name))),
+      !TRIAL && el('button', { className: 'quiet', disabled: all.classes.length >= MOST.classes, onclick: () => ask('クラスを足す', '', v => { settle(); const k = newClass(v || `${all.classes.length + 1}組`); all.classes.push(k); all.open = k.id; draft = null; message = null; save(); draw(); }) }, 'クラスを足す'), !TRIAL && el('button', { className: 'quiet', onclick: () => ask('クラスの名前', c.name, v => { if (v) c.name = v; save(); draw(); }) }, '名前を変える'),
+      !TRIAL && all.classes.length > 1 && el('button', { className: 'quiet', onclick: () => sure(`「${c.name}」の名簿、条件、記録を消します。元に戻せません。`, '消す', () => { all.classes = all.classes.filter(k => k.id !== c.id); all.open = all.classes[0].id; draft = null; save(); draw(); }) }, 'クラスを消す'), el('span', { className: 'sp' }),
+      el('button', { onclick: () => { settle(); file(JSON.stringify(all, null, 1), `席決め-${stamp()}.json`, 'application/json'); draw(); } }, 'ファイルに書き出す'), el('button', { onclick: () => $('#open').click() }, '読み込む')),
+    el('main', {}, el('aside', {}, el('div', { role: 'tablist', 'aria-label': '準備' }, [['names', '名簿'], ['room', '教室'], ['rules', '条件']].map(([k, t]) => el('button', { role: 'tab', id: `tab-${k}`, 'aria-selected': String(tab === k), 'aria-controls': 'pane', tabindex: tab === k ? '0' : '-1', onclick: () => { if (draft !== null) takeNames(); tab = k; draw(); }, onkeydown: e => { const L = ['names', 'room', 'rules'], d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { if (draft !== null) takeNames(); tab = L[(L.indexOf(tab) + d + 3) % 3]; draw(); $(`#tab-${tab}`).focus(); } } }, t))), el('div', { id: 'pane', role: 'tabpanel', 'aria-labelledby': `tab-${tab}` }, pane[tab](c))),
+      el('div', { className: 'work' }, el('div', { className: 'bar' }, el('button', { id: 'again', className: 'main', onclick: run }, c.plan ? 'もう一度決める' : '席を決める'), el('button', { disabled: !c.plan, onclick: show }, '発表する'), el('button', { disabled: !before.some(b => b.c === c.id), onclick: back }, '一つ戻す'), !TRIAL && el('button', { disabled: !c.plan, onclick: keep }, 'この席を記録'),
+        el('button', { disabled: !c.plan, onclick: () => paper('pupil') }, '印刷（生徒向き）'), el('button', { disabled: !c.plan, onclick: () => paper('teacher') }, '印刷（先生向き）'), el('button', { disabled: !c.plan, onclick: () => file(csv(c, view), `座席-${stamp()}.csv`, 'text/csv') }, 'CSV'), el('button', { className: 'quiet', id: 'turn', 'aria-pressed': String(view === 'teacher'), onclick: () => { view = view === 'teacher' ? 'pupil' : 'teacher'; draw(); } }, view === 'teacher' ? '先生から見た向き' : '生徒から見た向き')),
+        el('div', { role: 'status', 'aria-live': 'polite' }, message && el('div', { className: `say${message.bad ? ' bad' : ''}` }, el('p', {}, message.text), message.list?.length ? el('ul', {}, message.list.map(t => el('li', {}, t))) : null)),
+        el('div', { className: 'stage' }, seats(c, { cell: s => { const p = by.get(s), off = c.room.off.includes(s); return el('button', { id: `seat-${s}`, className: `seat${off ? ' off' : p ? '' : ' empty'}`, 'aria-pressed': String(chosen === s), 'aria-label': `${place(c, s)}：${off ? '使わない席' : p ? p.name : '空き'}`, onclick: () => tap(s) }, off ? '×' : p ? [p.no ? el('small', {}, p.no) : null, p.name] : c.plan ? '空き' : ''); } })),
+        el('p', { className: 'note' }, c.plan ? chosen === null ? '二人を入れ替えるには、順に席を押します。' : 'もう一人の席を押すと入れ替わります。同じ席をもう一度押すとやめます。' : '席を押すと、使う・使わないを切り替えます。'),
+        report.length ? el('details', { open: report.some(r => !r.ok) }, el('summary', {}, `条件の確認（${report.filter(r => r.ok).length} / ${report.length}）`), el('table', {}, el('tbody', {}, report.map(r => el('tr', {}, el('td', {}, r.ok ? '○ 満たす' : '× 破る'), el('td', {}, r.says)))))) : null)),
+    el('footer', {}, `${kept || 'この端末のブラウザーに自動で保存します。'} 大事な名簿は、ときどきファイルに書き出してください。`));
+  if (focus && focus !== 'names') document.getElementById(focus)?.focus();
+}
+const stamp = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
+function file(words, name, type) { const u = URL.createObjectURL(new Blob([words], { type })), a = el('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); }
+function ask(title, value, done) { const d = el('dialog', { onclose: () => d.remove() }), i = el('input', { value, maxLength: 30, 'aria-label': title }), ok = () => { d.close(); done(i.value.trim()); }; d.append(el('h2', {}, title), el('form', { onsubmit: e => { e.preventDefault(); ok(); } }, i, el('div', { className: 'row' }, el('button', { type: 'submit', className: 'main' }, '決める'), el('button', { type: 'button', onclick: () => d.close() }, 'やめる')))); document.body.append(d); d.showModal(); i.focus(); }
+function sure(words, yes, done) { const d = el('dialog', { onclose: () => d.remove() }); d.append(el('p', {}, words), el('div', { className: 'row' }, el('button', { onclick: () => d.close(), autofocus: true }, 'やめる'), el('button', { onclick: () => { d.close(); done(); } }, yes))); document.body.append(d); d.showModal(); }
+
+/** For the class: nothing about rules or fixed seats is told here. */
+function show() {
+  const c = now(), by = holder(c), left = Object.values(c.plan).sort((a, b) => a - b), open = new Set(), d = el('div', { className: 'show', role: 'dialog', 'aria-modal': 'true', 'aria-label': '席の発表' }); let latest = null;
+  const paint = () => { d.replaceChildren(seats(c, { from: 'pupil', cell: s => { const p = by.get(s); return el('div', { className: `seat${c.room.off.includes(s) ? ' off' : p ? open.has(s) ? s === latest ? ' now' : '' : ' shut' : ' empty'}` }, p ? open.has(s) ? p.name : '？' : ''); } }), el('div', { className: 'bar' }, el('button', { className: 'main', id: 'next', disabled: !left.length, onclick: () => { latest = left.shift(); open.add(latest); paint(); (left.length ? $('#next') : $('#end')).focus(); } }, left.length ? `次をめくる（あと ${left.length}）` : '発表しました'), el('button', { disabled: !left.length, onclick: () => { latest = null; left.splice(0).forEach(s => open.add(s)); paint(); $('#end').focus(); } }, 'すべてめくる'), el('button', { id: 'end', onclick: end }, '終わる'))); };
+  const behind = [...document.body.children].filter(x => !x.inert), end = () => { d.remove(); behind.forEach(x => { x.inert = false; }); removeEventListener('keydown', key); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); $('#again')?.focus(); }, key = e => { if (e.key === 'Escape') end(); };
+  addEventListener('keydown', key); behind.forEach(x => { x.inert = true; }); document.body.append(d); d.requestFullscreen?.().catch(() => {}); paint(); $('#next').focus();
+}
+/** Whatever way printing is begun, the sheet is made from the seats of this moment. */
+let facing = null;
+function paper(from) { facing = from; print(); facing = null; }
+function sheet() { const from = facing ?? view, c = now(), by = holder(c); if (!c.plan) return $('.sheet').replaceChildren(el('p', {}, '席はまだ決めていません。')); $('.sheet').replaceChildren(el('h1', {}, el('span', {}, `${c.name}　座席表`), el('span', {}, `${from === 'teacher' ? '先生から見た向き' : '生徒から見た向き'}　${new Date().toLocaleDateString('ja-JP')}`)), seats(c, { from, cell: s => { const p = by.get(s); return el('div', { className: `seat${p ? '' : ' empty'}` }, p ? [p.no ? el('small', {}, p.no) : null, p.name] : ''); } })); }
+addEventListener('beforeprint', sheet);
+addEventListener('storage', e => { if (e.key !== KEY || locked || !e.newValue) return; if (draft !== null || document.querySelector('dialog, .show')) return; try { all = readAll(e.newValue); seen = e.newValue; before = []; chosen = null; who.clear(); message = { text: '別の窓での変更を読み込みました。' }; draw(); } catch { /* this window keeps its own; the next save tells */ } });
+$('#open').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 3e6) return say('ファイルが大きすぎます。', true);
+  let got; try { got = readAll(await f.text()); if (TRIAL && (got.classes.length > 1 || got.classes[0].rules.length > RULES_IN_TRIAL)) throw new Error('この道具で開けるのは、クラス 1 つ、条件 3 件までのファイルです。'); } catch (x) { return say(`${x.message} いまの内容は変えていません。`, true); }
+  sure(`いまの内容（クラス ${all.classes.length}）を、ファイルの内容（クラス ${got.classes.length}）に置き換えます。`, '置き換える', () => { all = got; locked = false; try { seen = localStorage.getItem(KEY); } catch { /* told by save */ } before = []; draft = null; who.clear(); message = { text: '読み込みました。' }; save(); draw(); });
+});
+addEventListener('beforeunload', () => { if (draft !== null) { takeNames(); } });
+draw();
+
+})();</script><nav class="site-bar"><a href="seat">この道具の説明</a>　<a href="./">ほかの道具</a></nav><style>.site-bar{padding:14px 16px 28px;font:15px/1.8 system-ui,sans-serif;text-align:center}.site-bar a{color:inherit}@media print{.site-bar{display:none!important}}</style></body></html>

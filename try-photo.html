@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-g7yjTMdMyNoXVUmN7bLLJ5E3MNmEBMpjIh0m5xaS07A='; style-src 'sha256-eKN/hEy+/HiLE1m9TQehoOUL+qtbQZLqZHYLiUWRmRw=' 'sha256-Ddy47e9CVvdKxDAYwKd/a6T6U0jAs++UnnfHR63mQA8='; img-src data: blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>作業写真報告書（試作）</title>
+<style>:root { color-scheme: light; font-family: 'Yu Gothic UI', 'Meiryo', sans-serif; color: #2b241d; background: #f4f2ef; font-size: 15px; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, textarea, select { font: inherit; }
+button { min-height: 44px; border: 1px solid #c8beaf; border-radius: 6px; padding: 9px 14px; color: #2b241d; background: #fff; cursor: pointer; line-height: 1.4; }
+button:hover:not(:disabled) { background: #f2f0ed; border-color: #914637; }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: #7a3b2e; border-color: #7a3b2e; color: #fff; font-weight: 700; }
+button.primary:hover:not(:disabled) { background: #642f24; }
+:focus-visible { outline: 3px solid #9c7020; outline-offset: 3px; }
+input, textarea, select { border: 1px solid #c2b7a7; background: #fff; border-radius: 5px; color: #2b241d; min-height: 44px; padding: 9px 10px; width: 100%; }
+textarea { resize: vertical; line-height: 1.7; }
+input::placeholder, textarea::placeholder { color: #917f65; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 26px; letter-spacing: .04em; line-height: 1.5; }
+h1 span { font-size: 19px; font-weight: 500; }
+h2 { font-size: 18px; line-height: 1.5; }
+h3 { font-size: 16px; }
+.app-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 25px 32px; border-bottom: 1px solid #dfdad2; background: #fff; }
+.eyebrow { color: #726c66; font-size: 13px; margin-bottom: 4px; }
+.privacy { color: #695c50; margin-top: 5px; font-size: 13px; }
+.edition { border: 1px solid #cdc5b8; padding: 10px 14px; border-radius: 5px; font-size: 13px; white-space: nowrap; }
+.workspace { display: grid; grid-template-columns: minmax(430px, 1fr) minmax(390px, 1.1fr); max-width: 1600px; margin: auto; gap: 28px; padding: 24px 28px 60px; align-items: start; }
+.editor, .preview-area { min-width: 0; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.save-state { font-size: 12px; min-height: 22px; margin: 8px 0 16px; color: #726d68; }
+.panel { border: 1px solid #e0dad2; background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 18px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+label { display: block; font-size: 13px; font-weight: 600; }
+label input, label textarea { display: block; margin-top: 6px; }
+.wide { grid-column: 1 / -1; }
+.section-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 16px; }
+#count { font-size: 12px; color: #706860; }
+.drop { border: 2px dashed #cbc1b3; background: #f8f6f4; border-radius: 6px; text-align: center; padding: 20px 10px; }
+.drop p { font-size: 13px; margin: 10px 0 5px; }
+.drop small, .help { font-size: 12px; color: #706a63; line-height: 1.8; }
+.drop.drag-over { border-color: #7a3b2e; background: #eeeae4; }
+.help { margin-top: 9px; }
+.proposal { background: #f3f3e9; border-left: 3px solid #939364; font-size: 12px; line-height: 1.8; margin: 16px 0; padding: 10px 12px; color: #53533d; }
+.small-toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.small-toolbar button { font-size: 12px; }
+.spot { border-top: 1px solid #e1dcd5; padding: 18px 0; }
+.ask { margin-left: 6px; padding: 2px 8px; border: 1px solid #b4552d; border-radius: 999px; color: #8f3f1d; font-size: 12px; font-weight: 700; }
+.spot-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.order-controls { display: flex; gap: 5px; }
+.order-controls button { font-size: 12px; padding: 6px 9px; }
+.drag-handle { cursor: grab; }
+.photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.photo-card { min-width: 0; border: 1px solid #e2ddd6; border-radius: 5px; background: #fbfaf8; padding: 10px; }
+.photo-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.photo-card img { width: 100%; height: 140px; object-fit: contain; background: #f1eeea; display: block; }
+.filename { font-size: 12px; margin: 7px 0 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.photo-card small { font-size: 11px; color: #706a63; overflow-wrap: anywhere; display: block; }
+.destination { font-size: 11px; margin-top: 9px; }
+.destination select { font-size: 12px; margin-top: 4px; padding: 6px; }
+.text-button { font-size: 12px; margin-top: 8px; width: 100%; color: #785443; }
+.empty-photo { min-height: 220px; color: #938166; }
+.empty-photo p { margin: 60px 0 8px; text-align: center; }
+.empty-photo small { text-align: center; }
+.caption-label { margin-top: 12px; }
+.caption-label small { color: #907e64; font-size: 11px; font-weight: 400; margin-left: 8px; }
+.spot-actions { display: flex; justify-content: space-between; margin-top: 10px; gap: 8px; }
+.spot-actions button { font-size: 12px; }
+.empty-state { padding: 28px 8px 20px; text-align: center; color: #746d66; }
+.empty-state p { font-size: 13px; line-height: 1.9; margin-top: 10px; }
+.preview-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.preview-heading p { font-size: 12px; color: #746e69; margin-top: 4px; }
+.print-help { font-size: 12px; line-height: 1.8; color: #716b65; margin: 12px 0 16px; }
+#preview { width: 100%; container-type: inline-size; }
+.paper { background: #fff; color: #1c1a17; width: 100%; aspect-ratio: 210 / 297; padding: 5.7142857%; border: 1px solid #ddd7ce; margin-bottom: 24px; display: flex; flex-direction: column; font-family: 'Yu Gothic', 'Meiryo', sans-serif; overflow-wrap: anywhere; }
+.report-header { flex: 0 0 auto; height: 13.8095cqw; border-bottom: 1px solid #b6aa97; padding-bottom: 1cqw; }
+.report-header h2 { font-size: 2.19cqw; line-height: 1.25; white-space: pre-wrap; margin-bottom: .8cqw; }
+.report-place { font-size: 1.51cqw; line-height: 1.25; margin-bottom: .8cqw; }
+.report-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 2cqw; font-size: 1.51cqw; line-height: 1.25; }
+.report-rows { flex: 1; }
+.report-spot { height: 37.1429cqw; padding: 1cqw 0; border-bottom: 1px solid #cac0b2; break-inside: avoid; page-break-inside: avoid; }
+.report-photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8cqw; }
+.report-photo { min-width: 0; }
+.report-photo-label { font-size: 1.51cqw; line-height: 1.4; text-align: center; height: 2.38cqw; font-weight: 700; }
+.report-photo img, .report-no-photo { width: 100%; height: 24.2857cqw; object-fit: contain; display: block; background: #fbfaf9; }
+.report-no-photo { display: grid; place-items: center; font-size: 1.51cqw; color: #97856a; border: 1px solid #e9e5df; }
+.report-caption { display: flex; gap: 1.4cqw; font-size: 1.51cqw; line-height: 1.15; margin-top: 1cqw; white-space: pre-wrap; }
+.report-caption strong { white-space: nowrap; flex: 0 0 auto; }
+.report-caption span { min-width: 0; overflow-wrap: anywhere; line-break: strict; }
+.todo { font-style: normal; color: #a2521f; }
+.report-footer { display: flex; justify-content: space-between; font-size: 1.4cqw; height: 4.28cqw; padding-top: 1.5cqw; }
+.preview-empty { text-align: center; font-size: 1.7cqw; margin-top: 20cqw; color: #9a886d; }
+#status { display: none; }
+#status.visible { display: block; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); max-width: min(740px, 92vw); width: max-content; background: #532820; color: #fff; border-radius: 7px; padding: 14px 20px; font-size: 13px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 40vh; overflow: auto; z-index: 5; box-shadow: 0 2px 12px #0002; }
+#status.error { background: #764633; }
+dialog { max-width: 500px; width: calc(100% - 40px); border: 1px solid #bfb4a4; border-radius: 8px; padding: 24px; color: #2b241d; }
+dialog::backdrop { background: #182e2470; }
+dialog p { line-height: 1.9; margin: 14px 0 20px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; }
+@media (max-width: 1000px) { .workspace { gap: 18px; padding: 20px 16px 40px; grid-template-columns: minmax(410px, 1fr) minmax(360px, 1fr); } .panel { padding: 16px; } .app-header { padding: 22px; } .photo-card { padding: 8px; } }
+@media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } .app-header { align-items: start; flex-direction: column; gap: 12px; } .preview-area { max-width: 650px; width: 100%; margin: auto; } }
+@page { size: A4 portrait; margin: 0; }
+.mobile-nav, .mobile-back, .mobile-print-help { display: none; }
+.draft-tools { margin: 0 0 16px; font-size: 12px; line-height: 1.8; }
+.draft-tools button { margin: 6px 6px 0 0; font-size: 12px; }
+.phrase-settings { margin-bottom: 16px; }
+.phrase-settings summary { cursor: pointer; min-height: 44px; padding: 12px 0; }
+.phrase-settings label { margin: 8px 0; }
+.phrase-buttons, #phrase-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.phrase-buttons button, #phrase-list button { font-size: 12px; overflow-wrap: anywhere; max-width: 100%; }
+@media screen and (max-width: 899px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); padding: 16px 12px 32px; gap: 20px; }
+  .app-header { padding: 16px 12px; flex-direction: column; align-items: start; gap: 10px; }
+  h1 { font-size: 23px; }
+  h1 span { font-size: 16px; }
+  .panel { padding: 12px; }
+  button, input, select, textarea, .destination select { font-size: 16px; min-height: 44px; min-width: 44px; }
+  input, select, textarea { max-width: 100%; min-width: 0; }
+  input[type="date"] { appearance: none; }
+  .fields { grid-template-columns: minmax(0, 1fr); }
+  .fields label { min-width: 0; }
+  .toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toolbar button:first-child { grid-column: 1 / -1; }
+  .mobile-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .mobile-nav a, .mobile-back { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px; border: 1px solid #c8beaf; border-radius: 6px; color: #532820; background: #fff; }
+  .drop > p { display: none; }
+  .drop > small { display: block; margin-top: 10px; }
+  .small-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .way, .destination { min-width: 0; }
+  .spot-heading { align-items: center; }
+  .drag-handle { display: none; }
+  .order-controls button { min-height: 44px; min-width: 44px; }
+  .photo-pair { gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .photo-card { padding: 6px; }
+  .photo-card img { height: 120px; }
+  .destination select { padding: 6px 2px; }
+  .caption-label small { display: block; margin-left: 0; }
+  .spot-actions { flex-wrap: wrap; }
+  .spot-actions button { flex: 1; }
+  .preview-area { width: 100%; max-width: 650px; margin: auto; }
+  .preview-heading { flex-wrap: wrap; }
+  .mobile-print-help { display: block; font-size: 13px; line-height: 1.8; margin-bottom: 12px; }
+  .mobile-back { margin-bottom: 12px; }
+  .dialog-actions { flex-wrap: wrap; }
+  dialog { padding: 18px; max-height: 90dvh; overflow-y: auto; }
+  #status.visible { pointer-events: none; max-height: 25vh; bottom: 8px; padding: 10px 14px; }
+}
+@media print {
+  :root, body { background: #fff; }
+  .app-header, .editor, .preview-heading, .print-help, .mobile-print-help, .mobile-back, #status, dialog, noscript { display: none !important; }
+  .workspace, .preview-area, #preview { display: block; margin: 0; padding: 0; width: 210mm; max-width: none; }
+  #preview { container-type: normal; }
+  .paper { width: 210mm; height: 297mm; aspect-ratio: auto; padding: 12mm; border: 0; margin: 0; break-after: page; page-break-after: always; break-inside: avoid; }
+  .paper:last-child { break-after: auto; page-break-after: auto; }
+  .todo { display: none; }          /* a gap is told on the screen, never on paper */
+  .report-header { height: 29mm; padding-bottom: 2mm; }
+  .report-header h2 { font-size: 13pt; line-height: 1.25; margin-bottom: 1.7mm; }
+  .report-place { font-size: 9pt; line-height: 1.25; margin-bottom: 1.7mm; }
+  .report-meta { gap: 4.2mm; font-size: 9pt; line-height: 1.25; }
+  .report-spot { height: 78mm; padding: 2.1mm 0; }
+  .report-photo-pair { gap: 3.8mm; }
+  .report-photo-label { font-size: 9pt; height: 5mm; }
+  .report-photo img, .report-no-photo { height: 51mm; }
+  .report-no-photo { font-size: 9pt; }
+  .report-caption { font-size: 9pt; gap: 2.9mm; margin-top: 2.1mm; line-height: 1.15; }
+  .report-footer { font-size: 8.3pt; height: 9mm; padding-top: 3.1mm; }
+  .preview-empty { font-size: 10pt; margin-top: 42mm; }
+}
+</style>
+</head>
+<body>
+<header class="app-header"><div><p class="eyebrow">写真を選んで、並べて、報告書に。</p><h1>作業写真報告書<span>（試作）</span></h1><p class="privacy">この端末内で完結 · アカウント不要 · 月額料金なし</p></div><div class="edition" id="edition"></div></header>
+<main class="workspace">
+<section class="editor" aria-label="報告書の編集">
+<div class="toolbar"><button id="save" class="primary">作業を保存</button><button id="open">作業を開く</button><button id="sample">見本を開く</button></div>
+<p class="save-state" id="save-state">まだ保存していません</p>
+<div class="draft-tools"><p id="draft-state" role="status">下書きを確認しています…</p><p class="help">下書きはこの端末のブラウザー内だけに残ります。「下書きを消す」で削除。見本は残しません。</p><button id="clear-draft">下書きを消す</button><button id="new-work">新しく始める</button></div>
+<nav class="mobile-nav" aria-label="画面の移動"><a href="#drop">写真を追加</a><a href="#preview-area">仕上がりを見る</a></nav>
+<div class="panel"><h2>1. 作業の情報</h2><div class="fields">
+<label class="wide">作業名<input id="job" maxlength="60" placeholder="例：共用部の定期清掃"></label>
+<label class="wide">場所名<input id="place" maxlength="60" placeholder="例：さくらビル 1階"></label>
+<label>作業日<input id="date" type="date" min="0001-01-01" max="9999-12-31"></label>
+<label>担当者<input id="worker" maxlength="40" placeholder="例：山田"></label>
+<label class="wide">会社名<input id="company" maxlength="60" placeholder="例：会社名を入力"></label>
+</div></div>
+<div class="panel"><div class="section-heading"><h2>2. 写真を並べる</h2><span id="count">0枚</span></div>
+<div id="drop" class="drop"><button id="add" class="primary">写真をまとめて追加</button><p>または、ここへ写真をドロップ</p><small>JPEG・PNG・WebP ／ 1枚40MB・<span id="most">最大120枚</span></small></div>
+<p class="help">写真は外部に送信しません。原本を変更せず、印刷用に長辺1600px以下へ縮小します。</p>
+<p class="help">HEIC／HEIFは読めません。写真アプリ等の「書き出し」「変換」でJPEGまたはPNGにしてから追加してください。拡張子の変更だけでは変換できません。</p>
+<p class="proposal">組み合わせは<strong>提案です</strong>。撮影日時（EXIF）がなければファイル更新日時を使います。同じ場所か、作業前後が正しいかを必ず確認してください。</p>
+<div class="small-toolbar"><label class="way">組の作り方 <select id="way"><option value="look">写真を見くらべて組にする</option><option value="each">撮った順：場所ごとに 前→後</option><option value="halves">撮った順：先に全部の前 → 終わって全部の後</option></select></label><button id="repair">組み直す</button><button id="undo" disabled>削除を元に戻す</button></div>
+<details class="phrase-settings"><summary>定型文を編集</summary><p class="help">40文字・30個まで。作業ファイルにも保存します。</p><div id="phrase-list"></div><label>言葉を追加<input id="phrase-input" maxlength="40" placeholder="例：拭き上げ済み"></label><button id="add-phrase">追加</button></details>
+<div id="spots"></div>
+</div>
+</section>
+<section class="preview-area" id="preview-area" aria-label="印刷プレビュー"><div class="preview-heading"><div><h2>仕上がり</h2><p>A4縦・1ページ3組</p></div><button id="print" class="primary">印刷・PDF保存</button></div>
+<p class="print-help">印刷設定：A4・縦・倍率100%・余白なし・ヘッダーとフッターなし。PDFは印刷画面で保存先に選べます。</p>
+<p class="mobile-print-help">Android：印刷先で「PDFに保存」。iPhone：印刷プレビューを広げ、共有から「ファイルに保存」。仕上がりは画面を広げて確認できます。</p><a class="mobile-back" href="#spots">編集に戻る</a>
+<div id="preview"></div></section>
+</main>
+<div id="status" role="status" aria-live="polite"></div>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message"><form method="dialog"><h2 id="confirm-title">確認</h2><p id="confirm-message"></p><div class="dialog-actions"><button value="cancel">やめる</button><button value="ok" class="primary">続ける</button></div></form></dialog>
+<dialog id="resume-dialog" aria-labelledby="resume-title"><h2 id="resume-title">下書きがあります</h2><p>この端末に残した作業を開きますか？</p><form method="dialog" class="dialog-actions"><button value="new">新しく始める</button><button value="resume" class="primary">前の続きから</button></form></dialog>
+<input id="photo-input" type="file" multiple accept="image/jpeg,image/png,image/webp,.heic,.heif" hidden>
+<input id="project-input" type="file" accept=".json,application/json" hidden>
+<noscript>このツールを使うには、ブラウザーのJavaScriptを有効にしてください。</noscript>
+<script>(() => { 'use strict';
+const LIMIT = 10;
+const FORMAT = 'jp.photo-report.prototype';
+const VERSION = 1;
+const CAPTION_MAX = 180;
+const MAX_PHOTOS = 120;
+const MAX_FILE_BYTES = 200 * 1024 * 1024;
+const FIELD_LIMITS = { job: 60, place: 60, date: 10, company: 60, worker: 40 };
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function checkLimit(count, limit = LIMIT) {
+  if (!Number.isInteger(count) || count < 0 || count > MAX_PHOTOS) throw new Error(`写真は最大${MAX_PHOTOS}枚です。`);
+  if (limit && count > limit) throw new Error(`写真は${limit}枚までです。写真を減らしてからお試しください。`);
+  return true;
+}
+function moveSpot(spots, from, to) {
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < 0 || from >= spots.length || to >= spots.length) return spots.slice();
+  const result = spots.slice();
+  result.splice(to, 0, result.splice(from, 1)[0]);
+  return result;
+}
+function splitPages(spots) {
+  const pages = [];
+  for (let i = 0; i < spots.length; i += 3) pages.push(spots.slice(i, i + 3));
+  return pages.length ? pages : [[]];
+}
+const byTime = photos => photos.map((p, i) => ({ p, i })).sort((a, b) => a.p.time - b.p.time || a.i - b.i).map(x => x.p);
+// People photograph either place by place, or every place before the work and every place again after it.
+// The second leaves one long pause exactly in the middle; anything less clear is taken as the first.
+function guessWay(photos) {
+  const t = byTime(photos).map(p => p.time), n = t.length;
+  if (n < 4 || n % 2) return 'each';
+  const gaps = t.slice(1).map((x, i) => x - t[i]), middle = gaps.splice(n / 2 - 1, 1)[0];
+  return middle >= 10 * 60000 && middle > 2 * Math.max(...gaps) ? 'halves' : 'each';
+}
+function proposePairs(photos, makeId, way = 'each') {
+  const sorted = byTime(photos);
+  const spots = [];
+  if (way === 'halves') {
+    const half = Math.ceil(sorted.length / 2);
+    for (let i = 0; i < half; i++) spots.push({ id: makeId(), before: sorted[i].id, after: sorted[half + i]?.id ?? null, caption: '' });
+    return spots;
+  }
+  for (let i = 0; i < sorted.length; i += 2) spots.push({ id: makeId(), before: sorted[i].id, after: sorted[i + 1]?.id ?? null, caption: '' });
+  return spots;
+}
+function placePhoto(spots, photoId, targetId, role, makeId) {
+  if (!['before', 'after'].includes(role)) throw new Error('移動先が正しくありません。');
+  const result = spots.map(s => ({ ...s }));
+  const source = result.find(s => s.before === photoId || s.after === photoId);
+  if (!source) throw new Error('写真が見つかりません。');
+  const sourceRole = source.before === photoId ? 'before' : 'after';
+  let target = result.find(s => s.id === targetId);
+  if (!target && targetId !== 'new') throw new Error('移動先が見つかりません。');
+  if (!target) { target = { id: makeId(), before: null, after: null, caption: '' }; result.push(target); }
+  const displaced = target[role];
+  source[sourceRole] = displaced;
+  target[role] = photoId;
+  return result.filter(s => s.before || s.after || s.caption);
+}
+
+// EXIF is read with bounds checks. Unsupported or malformed metadata falls back safely.
+function parseExif(input) {
+  const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+  const fallback = { orientation: 1, time: null };
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return fallback;
+  try {
+    for (let pos = 2; pos + 4 <= bytes.length;) {
+      if (bytes[pos] !== 0xff) break;
+      const marker = bytes[pos + 1];
+      if (marker === 0xda || marker === 0xd9) break;
+      const length = bytes[pos + 2] * 256 + bytes[pos + 3];
+      if (length < 2 || pos + 2 + length > bytes.length) break;
+      if (marker === 0xe1 && String.fromCharCode(...bytes.subarray(pos + 4, pos + 10)) === 'Exif\0\0') {
+        const start = pos + 10, end = pos + 2 + length;
+        const view = new DataView(bytes.buffer, bytes.byteOffset + start, end - start);
+        const little = view.getUint16(0, false) === 0x4949;
+        if (!little && view.getUint16(0, false) !== 0x4d4d) return fallback;
+        const u16 = o => view.getUint16(o, little), u32 = o => view.getUint32(o, little);
+        if (u16(2) !== 42) return fallback;
+        let orientation = 1, rawTime = null;
+        function readIFD(offset, nested = false) {
+          const count = u16(offset);
+          if (count > 512 || offset + 2 + count * 12 > view.byteLength) throw new Error('IFD');
+          for (let i = 0; i < count; i++) {
+            const at = offset + 2 + i * 12, tag = u16(at), type = u16(at + 2), size = u32(at + 4);
+            if (tag === 0x0112 && type === 3 && size === 1) { const n = u16(at + 8); if (n >= 1 && n <= 8) orientation = n; }
+            if (tag === 0x8769 && type === 4 && size === 1 && !nested) readIFD(u32(at + 8), true);
+            if (tag === 0x9003 && type === 2 && size >= 19 && size <= 32) {
+              const p = u32(at + 8);
+              if (p + size > view.byteLength) throw new Error('date');
+              rawTime = String.fromCharCode(...bytes.subarray(start + p, start + p + 19));
+            }
+          }
+        }
+        readIFD(u32(4));
+        return { orientation, time: parseExifDate(rawTime) };
+      }
+      pos += 2 + length;
+    }
+  } catch { return fallback; }
+  return fallback;
+}
+function parseExifDate(raw) {
+  if (!/^\d{4}:\d{2}:\d{2} \d{2}:\d{2}:\d{2}$/.test(raw ?? '')) return null;
+  const [y, m, d, h, min, s] = raw.split(/[: ]/).map(Number);
+  const date = new Date(y, m - 1, d, h, min, s);
+  if (date.getFullYear() !== y || date.getMonth() !== m - 1 || date.getDate() !== d || date.getHours() !== h || date.getMinutes() !== min || date.getSeconds() !== s) return null;
+  return date.getTime();
+}
+// Remove EXIF before decoding JPEG so browser auto-orientation cannot apply twice.
+function stripExif(input) {
+  const b = input instanceof Uint8Array ? input : new Uint8Array(input);
+  if (b[0] !== 0xff || b[1] !== 0xd8) return b;
+  const parts = [b.subarray(0, 2)];
+  let pos = 2;
+  while (pos + 4 <= b.length && b[pos] === 0xff) {
+    const marker = b[pos + 1];
+    if (marker === 0xda || marker === 0xd9) break;
+    const length = b[pos + 2] * 256 + b[pos + 3];
+    if (length < 2 || pos + length + 2 > b.length) break;
+    const isExif = marker === 0xe1 && String.fromCharCode(...b.subarray(pos + 4, pos + 10)) === 'Exif\0\0';
+    if (!isExif) parts.push(b.subarray(pos, pos + length + 2));
+    pos += length + 2;
+  }
+  parts.push(b.subarray(pos));
+  const result = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let cursor = 0;
+  for (const part of parts) { result.set(part, cursor); cursor += part.length; }
+  return result;
+}
+function orientationMatrix(orientation, w, h) {
+  return ({ 1: [1, 0, 0, 1, 0, 0], 2: [-1, 0, 0, 1, w, 0], 3: [-1, 0, 0, -1, w, h], 4: [1, 0, 0, -1, 0, h], 5: [0, 1, 1, 0, 0, 0], 6: [0, 1, -1, 0, h, 0], 7: [0, -1, -1, 0, h, w], 8: [0, -1, 1, 0, 0, w] })[orientation] ?? [1, 0, 0, 1, 0, 0];
+}
+
+function validateProject(data, limit = LIMIT) {
+  const fail = () => { throw new Error('このファイルは開けません。対応する作業ファイルではないか、内容が壊れています。'); };
+  const object = x => x && typeof x === 'object' && !Array.isArray(x);
+  const keys = (x, allowed) => object(x) && Object.keys(x).length === allowed.length && Object.keys(x).every(k => allowed.includes(k));
+  const str = (v, max) => typeof v === 'string' && v.length <= max && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v);
+  const id = x => typeof x === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(x);
+  if (!keys(data, ['format', 'version', 'fields', 'photos', 'spots']) || data.format !== FORMAT || data.version !== VERSION) fail();
+  if (!keys(data.fields, Object.keys(FIELD_LIMITS))) fail();
+  for (const [k, max] of Object.entries(FIELD_LIMITS)) if (!str(data.fields[k], max) || /[\r\n]/.test(data.fields[k])) fail();
+  if (data.fields.date && (!/^\d{4}-\d{2}-\d{2}$/.test(data.fields.date) || !Number.isFinite(Date.parse(data.fields.date)) || new Date(data.fields.date).toISOString().slice(0, 10) !== data.fields.date)) fail();
+  if (!Array.isArray(data.photos) || !Array.isArray(data.spots) || data.spots.length > MAX_PHOTOS) fail();
+  checkLimit(data.photos.length, limit);
+  const photos = new Set(), used = new Set(), spots = new Set();
+  for (const p of data.photos) {
+    if (!keys(p, ['id', 'name', 'time', 'timeSource', 'data', 'width', 'height']) || !id(p.id) || photos.has(p.id) || !str(p.name, 240) || !Number.isFinite(p.time) || Math.abs(p.time) > 8640000000000000 || !['exif', 'file', 'sample'].includes(p.timeSource)) fail();
+    if (!Number.isInteger(p.width) || !Number.isInteger(p.height) || p.width < 1 || p.height < 1 || Math.max(p.width, p.height) > 1600) fail();
+    if (typeof p.data !== 'string' || p.data.length > 5000000 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(p.data) || (p.data.length - 23) % 4 !== 0) fail();
+    photos.add(p.id);
+  }
+  for (const s of data.spots) {
+    if (!keys(s, ['id', 'before', 'after', 'caption']) || !id(s.id) || spots.has(s.id) || !str(s.caption, CAPTION_MAX) || s.caption.split(/\r\n|\r|\n/).length > 4) fail();
+    if (!s.before && !s.after && !s.caption) fail();
+    spots.add(s.id);
+    for (const ref of [s.before, s.after]) {
+      if (ref === null) continue;
+      if (!photos.has(ref) || used.has(ref)) fail();
+      used.add(ref);
+    }
+  }
+  if (used.size !== photos.size) fail();
+  return data;
+}
+function loadProject(text, limit = LIMIT) {
+  if (typeof text !== 'string' || text.length > MAX_FILE_BYTES) throw new Error('作業ファイルが大きすぎます（最大200MB）。');
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('JSONを読み取れません。作業ファイルが壊れていないか確認してください。'); }
+  return validateProject(data, limit);
+}
+function saveProject(data, limit = LIMIT) {
+  validateProject(data, limit);
+  const text = JSON.stringify(data);
+  if (new TextEncoder().encode(text).byteLength > MAX_FILE_BYTES) throw new Error('作業ファイルが200MBを超えます。写真を減らしてください。');
+  return text;
+}
+
+
+
+const DEFAULT_PHRASES = ['清掃前', '清掃後', '交換', '点検', '異常なし', '要経過観察'];
+function validatePhrases(phrases) {
+  if (!Array.isArray(phrases) || phrases.length > 30 || phrases.some(p => typeof p !== 'string' || !p.trim() || p !== p.trim() || p.length > 40 || /[\u0000-\u001f\u007f]/.test(p)) || new Set(phrases).size !== phrases.length) {
+    throw new Error('定型文は40文字以内・30個までです。重複や改行は使えません。');
+  }
+  return phrases.slice();
+}
+function loadWork(text, limit) {
+  if (typeof text !== 'string' || text.length > MAX_FILE_BYTES) throw new Error('作業ファイルが大きすぎます（最大200MB）。');
+  let raw;
+  try { raw = JSON.parse(text); } catch { return loadProject(text, limit); }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return loadProject(text, limit);
+  const { phrases, ...base } = raw;
+  const project = loadProject(JSON.stringify(base), limit);
+  return { ...project, phrases: phrases === undefined ? DEFAULT_PHRASES.slice() : validatePhrases(phrases) };
+}
+function saveWork(project, limit) {
+  const { phrases = DEFAULT_PHRASES, ...base } = project;
+  const valid = JSON.parse(saveProject(base, limit));
+  const text = JSON.stringify({ ...valid, phrases: validatePhrases(phrases) });
+  if (new TextEncoder().encode(text).byteLength > MAX_FILE_BYTES) throw new Error('作業ファイルが200MBを超えます。写真を減らしてください。');
+  return text;
+}
+function insertPhrase(caption, phrase, start = caption.length, end = start) {
+  const value = caption.slice(0, start) + phrase + caption.slice(end);
+  if (value.length > CAPTION_MAX || value.split(/\r\n|\r|\n/).length > 4) throw new Error('説明は180文字・4行までです。');
+  return { value, cursor: start + phrase.length };
+}
+function canDraft(project, sampleMode = false) {
+  return !sampleMode && !project.photos.some(p => p.timeSource === 'sample');
+}
+
+// Keep writes and deletes ordered, including while the database is opening.
+function createDraftStore(indexedDB, name = 'photo-report-draft-v1') {
+  let database, opening, queue = Promise.resolve();
+  const open = () => {
+    if (!indexedDB) return Promise.reject(new Error('IndexedDB unavailable'));
+    if (database) return Promise.resolve(database);
+    if (!opening) opening = new Promise((resolve, reject) => {
+      const request = indexedDB.open(name, 1);
+      let settled = false;
+      const timer = setTimeout(() => { settled = true; reject(new Error('IndexedDB timeout')); }, 3000);
+      request.onupgradeneeded = () => request.result.createObjectStore('drafts');
+      request.onerror = () => { clearTimeout(timer); reject(request.error); };
+      request.onsuccess = () => {
+        clearTimeout(timer);
+        if (settled) { request.result.close(); return; }
+        database = request.result;
+        database.onversionchange = () => { database.close(); database = null; opening = null; };
+        resolve(database);
+      };
+    });
+    return opening;
+  };
+  const run = (mode, action) => {
+    const result = queue.then(async () => {
+      const db = await open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('drafts', mode);
+        const request = action(tx.objectStore('drafts'));
+        tx.oncomplete = () => resolve(request.result);
+        tx.onabort = tx.onerror = () => reject(tx.error || new Error('IndexedDB failed'));
+      });
+    });
+    queue = result.catch(() => {});
+    return result;
+  };
+  return {
+    read: () => run('readonly', store => store.get('current')),
+    write: text => run('readwrite', store => store.put(text, 'current')),
+    clear: () => run('readwrite', store => store.delete('current')),
+  };
+}
+
+// Which photo shows the same place as which: corners, what the picture looks like around them, and whether they fit one movement of the camera.
+// Runs on small grey pictures inside the browser. Nothing leaves the page.
+const LOOK_SIDE = 320;
+const MOST = 260, CELL = 40;
+
+function blur(a, w, h) {
+  const t = new Float32Array(a.length), o = new Float32Array(a.length);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    t[i] = (a[i - (x > 1 ? 2 : x)] + 4 * a[i - (x > 0)] + 6 * a[i] + 4 * a[i + (x < w - 1)] + a[i + (x < w - 2 ? 2 : w - 1 - x)]) / 16;
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    o[i] = (t[i - w * Math.min(2, y)] + 4 * t[i - w * (y > 0)] + 6 * t[i] + 4 * t[i + w * (y < h - 1)] + t[i + w * Math.min(2, h - 1 - y)]) / 16;
+  }
+  return o;
+}
+function half(a, w, h, k) {
+  const W = Math.floor(w / k), H = Math.floor(h / k), o = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const u = Math.min(w - 1.001, (x + .5) * k - .5), v = Math.min(h - 1.001, (y + .5) * k - .5), X = u | 0, Y = v | 0, p = u - X, q = v - Y, i = Y * w + X;
+    o[y * W + x] = (a[i] * (1 - p) + a[i + 1] * p) * (1 - q) + (a[i + w] * (1 - p) + a[i + w + 1] * p) * q;
+  }
+  return { a: o, w: W, h: H };
+}
+/** grey: brightness of a picture whose long side is LOOK_SIDE. Gives its corners with a description of each. */
+function look(grey, width, height) {
+  const points = [];
+  let level = { a: blur(Float32Array.from(grey), width, height), w: width, h: height }, scale = 1;
+  for (let l = 0; l < 4 && Math.min(level.w, level.h) > 40; l++) {
+    const { a, w, h } = level, gx = new Float32Array(w * h), gy = new Float32Array(w * h);
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; gx[i] = a[i + 1] - a[i - 1]; gy[i] = a[i + w] - a[i - w]; }
+    const xx = blur(gx.map(v => v * v), w, h), yy = blur(gy.map(v => v * v), w, h), xy = blur(gx.map((v, i) => v * gy[i]), w, h);
+    const strong = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) strong[i] = (xx[i] * yy[i] - xy[i] * xy[i]) / (xx[i] + yy[i] + 1e-3);
+    const cells = new Map(), edge = 9;
+    for (let y = edge; y < h - edge; y++) for (let x = edge; x < w - edge; x++) {
+      const i = y * w + x, v = strong[i];
+      if (v < 4) continue;
+      let top = true;
+      for (let dy = -2; top && dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (strong[i + dy * w + dx] > v) { top = false; break; }
+      if (!top) continue;
+      // Spread over the picture: one busy corner of a room must not use up all the points.
+      const key = Math.floor(x * scale / CELL) + ':' + Math.floor(y * scale / CELL), c = cells.get(key) ?? [];
+      c.push({ x, y, v }); cells.set(key, c);
+    }
+    const each = Math.max(2, Math.ceil(MOST / 4 / Math.max(1, cells.size)) + 1);
+    for (const c of cells.values()) for (const p of c.sort((m, n) => n.v - m.v).slice(0, each)) points.push({ x: p.x * scale, y: p.y * scale, d: describe(gx, gy, w, h, p.x, p.y) });
+    level = half(blur(a, w, h), w, h, Math.SQRT2); scale *= Math.SQRT2;
+  }
+  return { width, height, points };
+}
+// 4 x 4 fields of 8 directions, as in SIFT, kept upright: people hold the camera level.
+function describe(gx, gy, w, h, px, py) {
+  const d = new Float32Array(128);
+  for (let dy = -8; dy < 8; dy++) for (let dx = -8; dx < 8; dx++) {
+    const x = px + dx, y = py + dy;
+    if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) continue;
+    const i = y * w + x, m = Math.hypot(gx[i], gy[i]) * Math.exp(-(dx * dx + dy * dy) / 90);
+    let o = (Math.atan2(gy[i], gx[i]) / (2 * Math.PI) + 1) % 1 * 8; const o0 = o | 0, f = o - o0;
+    const cx = (dx + 8) / 4 - .5 + .125, cy = (dy + 8) / 4 - .5 + .125, X = Math.floor(cx), Y = Math.floor(cy);
+    for (const [ax, wx] of [[X, 1 - cx + X], [X + 1, cx - X]]) for (const [ay, wy] of [[Y, 1 - cy + Y], [Y + 1, cy - Y]]) {
+      if (ax < 0 || ay < 0 || ax > 3 || ay > 3) continue;
+      const at = (ay * 4 + ax) * 8, v = m * wx * wy;
+      d[at + o0 % 8] += v * (1 - f); d[at + (o0 + 1) % 8] += v * f;
+    }
+  }
+  for (let round = 0; round < 2; round++) {
+    let n = 0; for (const v of d) n += v * v; n = Math.sqrt(n) || 1;
+    for (let i = 0; i < 128; i++) d[i] = Math.min(d[i] / n, round ? 1 : .2);
+  }
+  return d;
+}
+function nearest(a, b) {
+  const out = [];
+  for (let i = 0; i < a.length; i++) {
+    let best = -1, second = -1, at = -1; const p = a[i].d;
+    for (let j = 0; j < b.length; j++) {
+      const q = b[j].d; let s = 0;
+      for (let k = 0; k < 128; k += 4) s += p[k] * q[k] + p[k + 1] * q[k + 1] + p[k + 2] * q[k + 2] + p[k + 3] * q[k + 3];
+      if (s > best) { if (at >= 0 && Math.hypot(b[at].x - b[j].x, b[at].y - b[j].y) > 6) second = best; best = s; at = j; }
+      else if (s > second && Math.hypot(b[at].x - b[j].x, b[at].y - b[j].y) > 6) second = s;
+    }
+    out.push({ i, j: at, far: Math.sqrt(Math.max(0, 2 - 2 * best)), ratio: Math.sqrt(Math.max(0, 2 - 2 * best)) / (Math.sqrt(Math.max(0, 2 - 2 * second)) || 1) });
+  }
+  return out;
+}
+/** How many corners agree on one movement of the camera (shift, size, slight turn). 0: no sign of the same place. */
+function sameness(a, b) {
+  if (a.points.length < 6 || b.points.length < 6) return 0;
+  const found = nearest(a.points, b.points).filter(m => m.ratio < .86 && m.far < .95).sort((x, y) => x.ratio - y.ratio).slice(0, 120);
+  if (found.length < 4) return 0;
+  const P = found.map(m => a.points[m.i]), Q = found.map(m => b.points[m.j]);
+  let best = 0;
+  const n = Math.min(found.length, 45);
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const ux = P[j].x - P[i].x, uy = P[j].y - P[i].y, vx = Q[j].x - Q[i].x, vy = Q[j].y - Q[i].y, uu = ux * ux + uy * uy;
+    if (uu < 900) continue;
+    const c = (ux * vx + uy * vy) / uu, s = (ux * vy - uy * vx) / uu, size = Math.hypot(c, s);
+    if (size < .55 || size > 1.8 || Math.abs(s) > .35 * size) continue;
+    const seen = new Set();
+    for (let k = 0; k < P.length; k++) {
+      const x = P[k].x - P[i].x, y = P[k].y - P[i].y, ex = Q[i].x + c * x - s * y - Q[k].x, ey = Q[i].y + s * x + c * y - Q[k].y;
+      if (ex * ex + ey * ey < 196) seen.add((Q[k].x >> 3) + ':' + (Q[k].y >> 3));       // one place counts once, whatever size it was seen at
+    }
+    if (seen.size > best) best = seen.size;
+  }
+  return best;
+}
+/** Below this many agreeing corners the picture says nothing. Measured on test photos, see tests/match-results.md. */
+const SURE = 9;
+/**
+ * Pairs by what the photos show; what they do not tell is left to the order they were taken in.
+ * same(i, j): agreeing corners of photos i and j. guess(rest): pairs of the rest by time. sure: ids of the pairs the photos themselves gave.
+ */
+function pairByLook(photos, same, makeId, guess) {
+  const links = [];
+  for (let i = 0; i < photos.length; i++) for (let j = i + 1; j < photos.length; j++) { const n = same(i, j); if (n >= SURE) links.push({ i, j, n }); }
+  links.sort((a, b) => b.n - a.n || Math.abs(photos[a.i].time - photos[a.j].time) - Math.abs(photos[b.i].time - photos[b.j].time));
+  const used = new Set(), sure = new Set(), spots = [];
+  for (const { i, j } of links) {
+    if (used.has(i) || used.has(j)) continue;
+    used.add(i); used.add(j);
+    const first = photos[i].time < photos[j].time || photos[i].time === photos[j].time && i < j ? [i, j] : [j, i], id = makeId();
+    spots.push({ id, before: photos[first[0]].id, after: photos[first[1]].id, caption: '' }); sure.add(id);
+  }
+  spots.push(...guess(photos.filter((_, i) => !used.has(i))));
+  const when = new Map(photos.map(p => [p.id, p.time]));
+  return { spots: spots.sort((a, b) => when.get(a.before ?? a.after) - when.get(b.before ?? b.after)), sure };
+}
+
+
+
+
+
+const $ = id => document.getElementById(id);
+const uid = () => 'p_' + crypto.randomUUID().replaceAll('-', '');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const empty = () => ({ format: FORMAT, version: VERSION, fields: { job: '', place: '', date: today(), company: '', worker: '' }, photos: [], spots: [], phrases: DEFAULT_PHRASES.slice() });
+let project = empty(), dirty = false, busy = false, undo = [], dragId = null;
+let sampleMode = false, draftReady = false, draftRevision = 0;
+let draftStore;
+try { draftStore = createDraftStore(window.indexedDB, `photo-report-draft-v1-${LIMIT ? 'free' : 'paid'}`); } catch { draftStore = createDraftStore(null); }
+function draftFailure() {
+  draftReady = false;
+  $('draft-state').textContent = '下書きを保存できません。「作業を保存」を使ってください。';
+}
+function persistDraft() {
+  if (!draftReady) return;
+  const revision = ++draftRevision;
+  if (!canDraft(project, sampleMode)) { $('draft-state').textContent = '見本は下書きに残しません。前の下書きは保持します。'; return; }
+  try {
+    const text = saveWork(project);
+    $('draft-state').textContent = '下書きを保存中…';
+    draftStore.write(text).then(() => {
+      if (revision === draftRevision) $('draft-state').textContent = 'この端末に下書きを保存しました。';
+    }).catch(draftFailure);
+  } catch { draftFailure(); }
+}
+function renderPhrases() {
+  $('phrase-list').innerHTML = project.phrases.map((p, i) => `<button data-remove-phrase="${i}" aria-label="${escapeHTML(p)}を削除">${escapeHTML(p)} ×</button>`).join('');
+  document.querySelectorAll('[data-phrases]').forEach(el => { el.innerHTML = phraseButtons(); });
+}
+function phraseButtons() {
+  return project.phrases.map((p, i) => `<button type="button" data-phrase="${i}">${escapeHTML(p)}</button>`).join('');
+}
+let messageTimer;
+function tell(message, error = false) {
+  clearTimeout(messageTimer);
+  $('status').textContent = message;
+  $('status').className = error ? 'visible error' : 'visible';
+  messageTimer = setTimeout(() => { $('status').className = ''; }, error ? 20000 : 8000);
+}
+function markDirty() { dirty = true; updateState(); persistDraft(); }
+function updateState() {
+  $('save-state').textContent = busy ? '写真を処理しています…' : dirty ? '未保存の変更があります · 作業を保存してください' : '変更はありません · 保存はこの端末へのファイル出力です';
+  $('count').textContent = `${project.photos.length}枚${LIMIT ? ` / ${LIMIT}枚まで` : ''}`;
+  $('undo').disabled = busy || !undo.length;
+  for (const id of ['add', 'save', 'open', 'sample', 'repair', 'way', 'print', 'new-work', 'clear-draft', 'add-phrase', 'phrase-input']) $(id).disabled = busy;
+  document.querySelectorAll('#phrase-list button').forEach(el => { el.disabled = busy; });
+  document.querySelectorAll('#spots button, #spots select, #spots textarea, .fields input').forEach(el => { el.disabled = busy; });
+  document.querySelectorAll('[data-action="up"]').forEach((el, i) => { el.disabled = busy || i === 0; });
+  document.querySelectorAll('[data-action="down"]').forEach((el, i) => { el.disabled = busy || i === project.spots.length - 1; });
+}
+async function confirmAction(title, message) {
+  $('confirm-title').textContent = title;
+  $('confirm-message').textContent = message;
+  const dialog = $('confirm-dialog');
+  dialog.returnValue = 'cancel';
+  return new Promise(resolve => { dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'), { once: true }); dialog.showModal(); });
+}
+function snapshot() { return { photos: project.photos.slice(), spots: project.spots.map(s => ({ ...s })) }; }
+function beforeDelete() { undo.push(snapshot()); if (undo.length > 8) undo.shift(); }
+function photoById(id) { return project.photos.find(p => p.id === id); }
+function setFields() { for (const [key, value] of Object.entries(project.fields)) $(key).value = value; }
+function displayTime(photo) {
+  if (photo.timeSource === 'sample') return '見本の図';
+  return `${new Date(photo.time).toLocaleString('ja-JP')} · ${photo.timeSource === 'exif' ? '撮影日時' : 'ファイル更新日時'}`;
+}
+function photoCard(spot, role, index) {
+  const p = photoById(spot[role]);
+  const label = role === 'before' ? '作業前' : '作業後';
+  if (!p) return `<div class="photo-card empty-photo"><span class="photo-label">${label}</span><p>写真なし</p><small>1枚だけの場所にもできます</small></div>`;
+  const options = project.spots.map((s, i) => ['before', 'after'].map(r => `<option value="${s.id}:${r}" ${s.id === spot.id && r === role ? 'selected' : ''}>場所${i + 1}・${r === 'before' ? '作業前' : '作業後'}</option>`).join('')).join('');
+  return `<div class="photo-card"><span class="photo-label">${label}</span><img src="${p.data}" alt="${escapeHTML(p.name)}" draggable="false"><p class="filename" title="${escapeHTML(p.name)}">${escapeHTML(p.name)}</p><small>${escapeHTML(displayTime(p))}</small><label class="destination">写真の移動先<select data-photo="${p.id}" aria-label="場所${index + 1}の${label}の移動先">${options}<option value="new:before">新しい場所・作業前</option><option value="new:after">新しい場所・作業後</option></select></label><button class="text-button" data-action="delete-photo" data-photo="${p.id}">この写真を削除</button></div>`;
+}
+function renderSpots(focusId = null) {
+  $('spots').innerHTML = project.spots.length ? project.spots.map((s, i) => `<article class="spot" data-spot="${s.id}"><div class="spot-heading"><h3>場所 ${i + 1}${unsure.has(s.id) ? ' <span class="ask">要確認</span>' : ''}</h3><div class="order-controls"><button class="drag-handle" draggable="true" data-drag="${s.id}" aria-label="場所${i + 1}をドラッグして移動" title="ドラッグして移動">並べ替え</button><button data-action="up" ${i === 0 ? 'disabled' : ''} aria-label="場所${i + 1}を上へ">↑ 上へ</button><button data-action="down" ${i === project.spots.length - 1 ? 'disabled' : ''} aria-label="場所${i + 1}を下へ">↓ 下へ</button></div></div><div class="photo-pair">${photoCard(s, 'before', i)}${photoCard(s, 'after', i)}</div><label class="caption-label">場所の説明 <small>180文字・4行まで</small><textarea rows="3" maxlength="180" data-caption="${s.id}" placeholder="例：入口の床。黒ずみを除去し、拭き上げを実施。">${escapeHTML(s.caption)}</textarea></label><div class="spot-actions"><button data-action="swap">前後を交換</button><button data-action="delete-spot">この場所を削除</button></div></article>`).join('') : '<div class="empty-state"><h3>まずは写真を追加</h3><p>撮った順をもとに、作業前・作業後の組み合わせを提案します。<br>「見本を開く」でも仕上がりを試せます。</p></div>';
+  document.querySelectorAll('.caption-label').forEach(el => {
+    const buttons = document.createElement('div'); buttons.className = 'phrase-buttons'; buttons.dataset.phrases = '';
+    buttons.setAttribute('role', 'group'); buttons.setAttribute('aria-label', '説明に定型文を挿入');
+    buttons.innerHTML = phraseButtons(); el.after(buttons);
+  });
+  updateState();
+  if (focusId) focusSpot(focusId);
+}
+function focusSpot(id) {
+  const spot = document.querySelector(`[data-spot="${id}"]`);
+  if (!spot) return;
+  spot.querySelector(window.matchMedia('(max-width: 899px)').matches ? '[data-action="up"]:not(:disabled), [data-action="down"]:not(:disabled), [data-action="swap"]' : '.drag-handle')?.focus();
+}
+function renderPreview() {
+  const pages = splitPages(project.spots), f = project.fields;
+  $('preview').innerHTML = pages.map((spots, pageIndex) => `<section class="paper" aria-label="${pageIndex + 1}ページ目"><header class="report-header"><h2>${escapeHTML(f.job || '作業写真報告書')}</h2><div class="report-place">場所：${escapeHTML(f.place) || '<i class="todo">未入力</i>'}</div><div class="report-meta"><div>作業日：${escapeHTML(f.date) || '<i class="todo">未入力</i>'}<br>担当：${escapeHTML(f.worker) || '<i class="todo">未入力</i>'}</div><div>会社：${escapeHTML(f.company) || '<i class="todo">未入力</i>'}</div></div></header><div class="report-rows">${spots.map((s, i) => `<article class="report-spot"><div class="report-photo-pair">${['before', 'after'].map(role => { const p = photoById(s[role]); return `<div class="report-photo"><div class="report-photo-label">${role === 'before' ? '作業前' : '作業後'}</div>${p ? `<img src="${p.data}" alt="${escapeHTML(p.name)}">` : '<div class="report-no-photo">写真なし</div>'}</div>`; }).join('')}</div><div class="report-caption"><strong>場所 ${pageIndex * 3 + i + 1}</strong><span>${escapeHTML(s.caption) || '<i class="todo">（説明なし）</i>'}</span></div></article>`).join('')}${!spots.length ? '<p class="preview-empty">写真を追加すると、ここに報告書が表示されます。</p>' : ''}</div><footer class="report-footer"><span>作業写真報告書</span><span>${pageIndex + 1} / ${pages.length}</span></footer></section>`).join('');
+}
+function render() { renderSpots(); renderPreview(); renderPhrases(); }
+for (const key of Object.keys(project.fields)) $(key).addEventListener('input', () => { project.fields[key] = $(key).value; markDirty(); renderPreview(); });
+
+function decodeImage(blob) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob), image = new Image();
+    image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+    image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('画像を読み取れません。破損や未対応の形式を確認してください。')); };
+    image.src = url;
+  });
+}
+async function reducePhoto(file) {
+  if (/\.(heic|heif)$/i.test(file.name) || /hei[cf]/i.test(file.type)) throw new Error('HEIC／HEIFは読めません。写真アプリ等でJPEGまたはPNGへ書き出してください。');
+  if (file.size > 40 * 1024 * 1024) throw new Error('1枚40MBまでです。先に写真アプリ等で縮小してください。');
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
+  const png = bytes.length > 8 && [137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => bytes[i] === v);
+  const webp = String.fromCharCode(...bytes.subarray(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.subarray(8, 12)) === 'WEBP';
+  if (!jpeg && !png && !webp) throw new Error('JPEG・PNG・WebPのみ追加できます。HEICはJPEGまたはPNGへ変換してください。');
+  const metadata = jpeg ? parseExif(bytes) : { orientation: 1, time: null };
+  const image = await decodeImage(new Blob([jpeg ? stripExif(bytes) : bytes], { type: jpeg ? 'image/jpeg' : png ? 'image/png' : 'image/webp' }));
+  const w = image.naturalWidth, h = image.naturalHeight;
+  if (!w || !h || w * h > 100000000) throw new Error('画素数が大きすぎます。1億画素以下に縮小してください。');
+  const scale = Math.min(1, 1600 / Math.max(w, h));
+  const rw = Math.max(1, Math.round(w * scale)), rh = Math.max(1, Math.round(h * scale));
+  const rotated = metadata.orientation >= 5;
+  const canvas = document.createElement('canvas');
+  canvas.width = rotated ? rh : rw; canvas.height = rotated ? rw : rh;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(...orientationMatrix(metadata.orientation, rw, rh));
+  ctx.drawImage(image, 0, 0, rw, rh);
+  const data = canvas.toDataURL('image/jpeg', 0.85);
+  return { id: uid(), name: file.name.slice(0, 240), time: metadata.time ?? (Number.isFinite(file.lastModified) ? file.lastModified : Date.now()), timeSource: metadata.time === null ? 'file' : 'exif', data, width: canvas.width, height: canvas.height };
+}
+// What the photos show, kept for this session only. unsure: pairs that only the time suggests; the screen asks for a look at them.
+const looks = new Map(), unsure = new Set();
+async function lookOf(photo) {
+  if (looks.has(photo.id)) return looks.get(photo.id);
+  const image = await decodeImage(fetchData(photo.data));
+  const k = LOOK_SIDE / Math.max(photo.width, photo.height), w = Math.max(1, Math.round(photo.width * k)), h = Math.max(1, Math.round(photo.height * k));
+  const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+  const c = canvas.getContext('2d', { willReadFrequently: true }); c.imageSmoothingQuality = 'high'; c.drawImage(image, 0, 0, w, h);
+  const p = c.getImageData(0, 0, w, h).data, grey = new Uint8Array(w * h);
+  for (let i = 0; i < grey.length; i++) grey[i] = .299 * p[i * 4] + .587 * p[i * 4 + 1] + .114 * p[i * 4 + 2];
+  const seen = look(grey, w, h); looks.set(photo.id, seen);
+  return seen;
+}
+// The page may not connect to anything, not even to data: addresses, so the picture is unpacked by hand.
+function fetchData(data) {
+  const text = atob(data.slice(data.indexOf(',') + 1)), bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+  return new Blob([bytes], { type: 'image/jpeg' });
+}
+const breathe = () => new Promise(resolve => setTimeout(resolve));
+async function makePairs(photos, way) {
+  if (way !== 'look') { const spots = proposePairs(photos, uid, way); for (const s of spots) unsure.delete(s.id); return spots; }
+  const seen = [], agree = new Map(), all = photos.length * (photos.length - 1) / 2;
+  let done = 0, last = performance.now();
+  for (const p of photos) { seen.push(await lookOf(p)); $('save-state').textContent = `写真を見ています… ${seen.length} / ${photos.length}`; await breathe(); }
+  for (let i = 0; i < photos.length; i++) for (let j = i + 1; j < photos.length; j++) {
+    agree.set(i * 1000 + j, sameness(seen[i], seen[j])); done++;
+    if (performance.now() - last > 60) { $('save-state').textContent = `同じ場所を探しています… ${Math.floor(done * 100 / all)}%`; await breathe(); last = performance.now(); }
+  }
+  const { spots, sure } = pairByLook(photos, (i, j) => agree.get(i * 1000 + j), uid, rest => proposePairs(rest, uid, guessWay(rest)));
+  for (const s of spots) if (!sure.has(s.id)) unsure.add(s.id);
+  return spots;
+}
+function howPaired(photos) {
+  const ids = new Set(photos.map(p => p.id)), spots = project.spots.filter(s => ids.has(s.before) || ids.has(s.after)), ask = spots.filter(s => unsure.has(s.id)).length;
+  if ($('way').value !== 'look') return '撮った順に組にしました。場所と作業前後をご確認ください。';
+  return ask ? `写真を見くらべて${spots.length - ask}組を作りました。残りの${ask}か所は「要確認」です。見くらべても分からなかったので、撮った順から置いています。` : `写真を見くらべて${spots.length}組を作りました。念のため、前後をご確認ください。`;
+}
+async function addPhotos(files) {
+  if (busy || !files.length) return;
+  try { checkLimit(project.photos.length + files.length); } catch (e) { tell(e.message, true); return; }
+  busy = true; updateState();
+  const added = [], errors = [];
+  try {
+    for (let i = 0; i < files.length; i++) {
+      $('save-state').textContent = `写真を処理しています… ${i + 1} / ${files.length}`;
+      try { added.push(await reducePhoto(files[i])); } catch (e) { errors.push(`${files[i].name}：${e.message}`); }
+    }
+    if (added.length) {
+      // Photos still alone may find their other half among the new ones: before in the morning, after in the evening.
+      const alone = $('way').value === 'look' ? project.spots.filter(s => !s.caption && !(s.before && s.after)) : [], ids = new Set(alone.map(s => s.before ?? s.after));
+      const pool = [...project.photos.filter(p => ids.has(p.id)), ...added], spots = await makePairs(pool, $('way').value);
+      project.photos.push(...added);
+      project.spots = [...project.spots.filter(s => !alone.includes(s)), ...spots];
+      undo = []; markDirty(); render();
+    }
+    tell(`${added.length}枚を追加しました。${howPaired(added)}${errors.length ? '\n' + errors.join('\n') : ''}`, errors.length > 0);
+  } finally { busy = false; renderSpots(); }
+}
+$('add').addEventListener('click', () => $('photo-input').click());
+$('photo-input').addEventListener('change', async e => { const files = Array.from(e.target.files); e.target.value = ''; await addPhotos(files); });
+for (const event of ['dragenter', 'dragover']) $('drop').addEventListener(event, e => { e.preventDefault(); if (!busy) $('drop').classList.add('drag-over'); });
+$('drop').addEventListener('dragleave', () => $('drop').classList.remove('drag-over'));
+$('drop').addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('drag-over'); addPhotos(Array.from(e.dataTransfer.files)); });
+// Dropping elsewhere must never navigate away from unsaved work.
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+$('spots').addEventListener('input', e => {
+  const id = e.target.dataset.caption;
+  if (!id || busy) return;
+  const value = e.target.value;
+  const safe = value.replace(/\r\n?/g, '\n').split('\n').slice(0, 4).join('\n').slice(0, CAPTION_MAX);
+  if (safe !== value) { e.target.value = safe; tell('説明は180文字・4行までです。印刷で切れない長さに調整しました。'); }
+  project.spots.find(s => s.id === id).caption = safe;
+  markDirty(); renderPreview();
+});
+$('spots').addEventListener('change', e => {
+  if (!e.target.matches('select[data-photo]') || busy) return;
+  const [target, role] = e.target.value.split(':');
+  const from = project.spots.find(s => s.before === e.target.dataset.photo || s.after === e.target.dataset.photo);
+  unsure.delete(from?.id); unsure.delete(target);                 // someone has looked at them
+  project.spots = placePhoto(project.spots, e.target.dataset.photo, target, role, uid);
+  undo = []; markDirty(); render();
+  tell('写真を移動しました。移動先に写真がある場合は入れ替えています。');
+});
+$('spots').addEventListener('click', e => {
+  const phraseButton = e.target.closest('[data-phrase]');
+  if (phraseButton && !busy) {
+    const textarea = phraseButton.closest('[data-spot]').querySelector('textarea');
+    const spot = project.spots.find(s => s.id === textarea.dataset.caption);
+    try {
+      const result = insertPhrase(spot.caption, project.phrases[Number(phraseButton.dataset.phrase)], textarea.selectionStart, textarea.selectionEnd);
+      spot.caption = textarea.value = result.value;
+      textarea.focus(); textarea.setSelectionRange(result.cursor, result.cursor);
+      markDirty(); renderPreview();
+    } catch (error) { tell(error.message, true); }
+    return;
+  }
+  const button = e.target.closest('[data-action]');
+  if (!button || busy) return;
+  const id = button.closest('[data-spot]').dataset.spot, i = project.spots.findIndex(s => s.id === id), s = project.spots[i];
+  const action = button.dataset.action;
+  if (action === 'up' || action === 'down') project.spots = moveSpot(project.spots, i, i + (action === 'up' ? -1 : 1));
+  if (action === 'swap') unsure.delete(id);
+  if (action === 'swap') [s.before, s.after] = [s.after, s.before];
+  if (action === 'delete-photo') {
+    beforeDelete(); const photo = button.dataset.photo;
+    project.photos = project.photos.filter(p => p.id !== photo);
+    if (s.before === photo) s.before = null; else s.after = null;
+    project.spots = project.spots.filter(s => s.before || s.after || s.caption);
+    tell('写真を削除しました。「削除を元に戻す」で戻せます。');
+  }
+  if (action === 'delete-spot') {
+    beforeDelete(); project.photos = project.photos.filter(p => p.id !== s.before && p.id !== s.after);
+    project.spots.splice(i, 1); tell('場所を削除しました。「削除を元に戻す」で戻せます。');
+  }
+  // Undo only restores deletion. Other structural edits invalidate prior snapshots.
+  if (!action.startsWith('delete')) undo = [];
+  markDirty(); render();
+  if (project.spots.some(s => s.id === id)) focusSpot(id);
+  else $('undo').focus();
+});
+$('undo').addEventListener('click', () => {
+  if (busy || !undo.length) return;
+  const captions = new Map(project.spots.map(s => [s.id, s.caption]));
+  const previous = undo.pop(); project.photos = previous.photos; project.spots = previous.spots;
+  for (const s of project.spots) if (captions.has(s.id)) s.caption = captions.get(s.id);
+  markDirty(); render(); tell('削除を元に戻しました。');
+});
+$('spots').addEventListener('dragstart', e => {
+  const handle = e.target.closest('[data-drag]');
+  if (!handle || busy) { e.preventDefault(); return; }
+  dragId = handle.dataset.drag; e.dataTransfer.setData('text/plain', dragId); e.dataTransfer.effectAllowed = 'move';
+});
+$('spots').addEventListener('dragover', e => { if (dragId) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; } });
+$('spots').addEventListener('drop', e => {
+  e.preventDefault();
+  const target = e.target.closest('[data-spot]');
+  if (!dragId || !target || busy) return;
+  const id = dragId; dragId = null;
+  project.spots = moveSpot(project.spots, project.spots.findIndex(s => s.id === id), project.spots.findIndex(s => s.id === target.dataset.spot));
+  undo = []; markDirty(); render(); focusSpot(id);
+});
+$('spots').addEventListener('dragend', () => { dragId = null; });
+$('repair').addEventListener('click', async () => {
+  if (!project.photos.length) { tell('先に写真を追加してください。'); return; }
+  if (!await confirmAction('組み直す', '今の組み合わせ・並び順・場所の説明をリセットします。写真と作業情報は残ります。続けますか？')) return;
+  busy = true; updateState();
+  try { project.spots = await makePairs(project.photos, $('way').value); } finally { busy = false; }
+  undo = []; markDirty(); render(); tell(howPaired(project.photos));
+});
+
+$('save').addEventListener('click', () => {
+  try {
+    const text = saveWork(project), url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const link = document.createElement('a'); link.href = url;
+    link.download = `作業写真報告書_${(project.fields.job || '名称未設定').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_')}_${project.fields.date || today()}.json`;
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    dirty = false; updateState(); $('save-state').textContent = '保存ファイルを出力しました · ダウンロード先にあることを確認してください';
+    tell('縮小写真を含む作業ファイルを出力しました。ダウンロードが完了したか確認してください。');
+  } catch (e) { tell(e.message, true); }
+});
+$('open').addEventListener('click', () => $('project-input').click());
+$('project-input').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file || busy) return;
+  busy = true; updateState();
+  try {
+    if (file.size > MAX_FILE_BYTES) throw new Error('作業ファイルが大きすぎます（最大200MB）。');
+    const candidate = loadWork(await file.text());
+    for (const photo of candidate.photos) {
+      const raw = atob(photo.data.slice(23));
+      const image = await decodeImage(new Blob([Uint8Array.from(raw, c => c.charCodeAt(0))], { type: 'image/jpeg' }));
+      if (image.naturalWidth !== photo.width || image.naturalHeight !== photo.height) throw new Error('写真データが壊れているか、保存された寸法と一致しません。');
+    }
+    if (dirty && !await confirmAction('作業を開く', '未保存の変更を置き換えます。必要な作業は先に保存してください。続けますか？')) return;
+    project = candidate; sampleMode = false; dirty = false; undo = []; setFields(); render(); persistDraft(); tell('作業ファイルを開きました。');
+  } catch (e) { tell(e.message, true); }
+  finally { busy = false; renderSpots(); updateState(); }
+});
+
+function samplePhoto(index) {
+  const canvas = document.createElement('canvas'); canvas.width = 1000; canvas.height = 650;
+  const c = canvas.getContext('2d'), after = index % 2 === 1, spot = Math.floor(index / 2);
+  c.fillStyle = '#f1efec'; c.fillRect(0, 0, 1000, 650);
+  c.fillStyle = '#e2ddd6'; c.fillRect(70, 70, 860, 330);
+  c.fillStyle = '#d2cabe'; c.fillRect(70, 400, 860, 180);
+  c.strokeStyle = '#a79881'; c.lineWidth = 4;
+  for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(70 + i * 143, 400); c.lineTo(70 + i * 143, 580); c.stroke(); }
+  c.fillStyle = '#9f8f76';
+  if (spot % 3 === 0) { c.fillRect(180, 130, 220, 270); c.fillStyle = '#f1efec'; c.fillRect(205, 155, 170, 110); }
+  if (spot % 3 === 1) { c.fillRect(170, 180, 650, 40); c.fillRect(200, 220, 25, 180); c.fillRect(760, 220, 25, 180); }
+  if (spot % 3 === 2) { c.fillRect(410, 130, 160, 270); c.fillStyle = '#cdc4b7'; c.fillRect(430, 150, 120, 180); }
+  if (!after) { c.fillStyle = '#8d7e64'; for (let i = 0; i < 11; i++) { c.beginPath(); c.ellipse(170 + (i * 109) % 680, 445 + (i * 47) % 100, 13 + i % 4 * 5, 8, 0.2, 0, Math.PI * 2); c.fill(); } }
+  c.fillStyle = '#51271f'; c.font = 'bold 32px sans-serif'; c.fillText(`架空の見本図 ${spot + 1} · ${after ? '作業後' : '作業前'}`, 90, 55);
+  c.font = '24px sans-serif'; c.fillText('実際の写真・会社ではありません', 90, 625);
+  return { id: uid(), name: `見本図_${spot + 1}_${after ? '後' : '前'}.jpg`, time: 1700000000000 + index * 60000, timeSource: 'sample', data: canvas.toDataURL('image/jpeg', 0.85), width: canvas.width, height: canvas.height };
+}
+$('sample').addEventListener('click', async () => {
+  if ((dirty || project.photos.length) && !await confirmAction('見本を開く', '現在の作業を架空の見本に置き換えます。必要な作業は先に保存してください。続けますか？')) return;
+  sampleMode = true;
+  project = empty(); project.fields = { job: '共用部の清掃報告（架空の見本）', place: '見本の建物・共用スペース', date: today(), company: '架空の見本清掃社', worker: '見本担当' };
+  project.photos = Array.from({ length: 8 }, (_, i) => samplePhoto(i));
+  project.spots = proposePairs(project.photos, uid);
+  project.spots.forEach((s, i) => { s.caption = ['入口の床。汚れを除去し、水拭きの後に乾拭きを行いました。', '共用廊下。床面と手すりを清掃しました。', '設備まわり。目視点検の後、周囲の汚れを拭き取りました。', '別の入口。隅の汚れを落とし、仕上がりを確認しました。'][i]; });
+  undo = []; markDirty(); setFields(); render(); tell('架空の見本を開きました。4組・2ページの仕上がりを確認できます。');
+});
+$('print').addEventListener('click', async () => {
+  if (!project.photos.length) { tell('写真を追加してから印刷してください。'); return; }
+  try { await Promise.all(Array.from(document.querySelectorAll('#preview img'), img => img.decode())); window.print(); }
+  catch { tell('プレビュー画像を読み取れません。写真を確認してから再度お試しください。', true); }
+});
+window.addEventListener('beforeunload', e => { if (dirty || busy) { e.preventDefault(); e.returnValue = ''; } });
+$('most').textContent = LIMIT ? `写真は${LIMIT}枚まで` : '最大120枚';
+$('edition').textContent = LIMIT ? `無料お試し版 · 写真${LIMIT}枚まで` : '買い切り版 · 写真120枚まで';
+$('add-phrase').addEventListener('click', () => {
+  if (busy) return;
+  try {
+    project.phrases = validatePhrases([...project.phrases, $('phrase-input').value.trim()]);
+    $('phrase-input').value = ''; renderPhrases(); markDirty();
+  } catch (error) { tell(error.message, true); }
+});
+$('phrase-list').addEventListener('click', e => {
+  const button = e.target.closest('[data-remove-phrase]');
+  if (!button || busy) return;
+  project.phrases.splice(Number(button.dataset.removePhrase), 1);
+  renderPhrases(); markDirty();
+});
+$('clear-draft').addEventListener('click', async () => {
+  if (busy || !await confirmAction('下書きを消す', '端末内の下書きを消します。画面の作業は残ります。次の編集から再び自動保存します。')) return;
+  busy = true; updateState();
+  ++draftRevision;
+  try { await draftStore.clear(); draftReady = true; $('draft-state').textContent = '下書きを消しました。次の編集から自動保存します。'; }
+  catch { draftFailure(); }
+  finally { busy = false; updateState(); }
+});
+$('new-work').addEventListener('click', async () => {
+  if (busy || !await confirmAction('新しく始める', '今の作業と端末内の下書きを消します。必要なら先に「作業を保存」を使ってください。')) return;
+  busy = true; updateState(); ++draftRevision;
+  try { await draftStore.clear(); draftReady = true; $('draft-state').textContent = '下書きを消しました。次の編集から自動保存します。'; }
+  catch { draftFailure(); }
+  project = empty(); sampleMode = false; dirty = false; undo = []; busy = false;
+  setFields(); render(); $('job').focus();
+});
+async function startDraft() {
+  busy = true; updateState();
+  try {
+    const text = await draftStore.read();
+    draftReady = true;
+    $('draft-state').textContent = '編集すると、この端末に下書きを残します。';
+    if (text !== undefined) {
+      const candidate = loadWork(text);
+      if (!canDraft(candidate)) { await draftStore.clear(); return; }
+      const dialog = $('resume-dialog');
+      dialog.returnValue = 'resume';
+      const choice = new Promise(resolve => dialog.addEventListener('close', () => resolve(dialog.returnValue), { once: true }));
+      dialog.addEventListener('cancel', e => e.preventDefault());
+      dialog.showModal();
+      if (await choice === 'new') {
+        await draftStore.clear();
+        $('draft-state').textContent = '下書きを消しました。新しく始められます。';
+      } else {
+        project = candidate; dirty = true; setFields(); render();
+        $('draft-state').textContent = 'この端末の下書きを開きました。';
+      }
+    }
+  } catch { draftFailure(); }
+  finally { busy = false; updateState(); }
+}
+setFields(); render(); startDraft();
+
+})();</script>
+<nav class="site-bar"><a href="photo">この道具の説明</a>　<a href="./">ほかの道具</a></nav><style>.site-bar{padding:14px 16px 28px;font:15px/1.8 system-ui,sans-serif;text-align:center}.site-bar a{color:inherit}@media print{.site-bar{display:none!important}}</style></body>
+</html>

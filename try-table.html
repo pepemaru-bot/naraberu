@@ -1,0 +1,28 @@
+<!doctype html><html lang="ja"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>テーブル分け（部署をばらばらに）</title>
+<style>:root{color-scheme:light;--k:#7a3b2e}*{box-sizing:border-box}body{font:16px/1.8 system-ui,"Yu Gothic UI","Hiragino Sans",sans-serif;max-width:64rem;margin:0 auto;padding:1.4rem;color:#2b241d;background:#fff}h1{font-size:1.5rem;letter-spacing:-.01em;margin:.2rem 0}textarea{width:100%;height:12rem;font:15px/1.7 ui-monospace,monospace;padding:.8rem 1rem;border:1px solid #d9d3c9;border-radius:.7rem}button,input{font:inherit;padding:.6rem 1.2rem;min-height:46px;border-radius:.6rem;border:1px solid #d9d3c9;background:#fff;color:inherit}button{cursor:pointer;font-weight:600}#g{background:var(--k);border-color:var(--k);color:#fff}button:active{transform:scale(.97)}:focus-visible{outline:3px solid #d08a1d;outline-offset:2px}input{width:6rem}#o{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:1rem;margin-top:1rem}#o section{border:1px solid #e4e0d9;border-radius:.8rem;padding:.8rem 1.1rem;break-inside:avoid;background:#faf9f7}#o h2{font-size:1.05rem;margin:0;color:var(--k)}#o ul{margin:.3rem 0;padding:0;list-style:none}#o li{display:flex;justify-content:space-between;border-top:1px solid #ede9e4;padding:.15rem 0}#m{font-weight:600}small{color:#73675b}@media print{.in{display:none}}</style></head><body>
+<div class="in"><h1>テーブル分け：同じ部署を固めない</h1><p>1 行に 1 人、「名前, 部署」の形で貼ってください（Excel の 2 列をそのまま貼れます）。入れた名前は、この端末の外へ出ません。</p>
+<textarea id="t" aria-label="名前と部署">青木, 営業
+石田, 営業
+上野, 営業
+江口, 開発
+大西, 開発
+加藤, 開発
+木村, 総務
+久保, 総務
+小林, 経理
+佐々木, 経理
+清水, 営業
+鈴木, 開発</textarea><p><label>卓の数 <input id="n" type="number" min="2" max="100" value="3"></label> <button id="g">分ける</button> <button id="p">印刷</button></p></div><p id="m" role="status"></p><div id="o"></div>
+<script>
+/* Dealt like cards, department after department: every table gets as many people as any other, give or take one, and so does every department. */
+function deal(people,n,rnd){const by=new Map;for(const p of people){if(!by.has(p.d))by.set(p.d,[]);by.get(p.d).push(p)}const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const T=Array.from({length:n},()=>[]);let k=Math.floor(rnd()*n);for(const g of mix([...by.values()]))for(const p of mix(g))T[k++%n].push(p);return T}
+function read(text){const out=[],bad=[],wide=[];let first=true;text.split(/\r?\n/).forEach((l,i)=>{if(!l.trim())return;const c=l.split(/[\t,，、]/).map(x=>x.trim()),[a,b]=c,top=first;first=false;
+if(top&&/^(名前|氏名|お名前|参加者|name)$/i.test(a)&&b)return;c.slice(2).some(Boolean)?wide.push(i+1):a&&b?out.push({a,d:b}):bad.push(i+1)});return{out,bad,wide}}
+if(typeof document!=="undefined"){const $=i=>document.getElementById(i);const go=()=>{const{out,bad,wide}=read($("t").value),n=Math.floor(+$("n").value);$("o").replaceChildren();
+if(wide.length){$("m").textContent=`${wide.slice(0,5).join("、")} 行目に、列が 3 つ以上あります。名前と部署の 2 列だけを貼ってください。`;return}
+if(bad.length){$("m").textContent=`${bad.slice(0,5).join("、")} 行目に、名前か部署がありません。直してから、もう一度押してください。`;return}if(!(n>=2&&n<=100)||out.length<n){$("m").textContent="卓の数は 2 以上で、人数より少なくしてください。";return}
+const T=deal(out,n,Math.random),c=T.map(t=>{const m={};for(const p of t)m[p.d]=(m[p.d]||0)+1;return Math.max(...Object.values(m))});$("m").textContent=`${out.length} 人を ${n} 卓に分けました。同じ部署は、1 卓に多くて ${Math.max(...c)} 人です。`;
+T.forEach((t,i)=>{const s=document.createElement("section"),h=document.createElement("h2"),u=document.createElement("ul");h.textContent=`${i+1} 卓（${t.length} 人）`;for(const p of t){const l=document.createElement("li");l.textContent=p.a+" ";const x=document.createElement("small");x.textContent=p.d;l.append(x);u.append(l)}s.append(h,u);$("o").append(s)})};$("g").onclick=go;$("p").onclick=()=>print()}
+if(typeof module!=="undefined")module.exports={deal,read}
+</script><nav class="site-bar"><a href="table">この道具の説明</a>　<a href="./">ほかの道具</a></nav><style>.site-bar{padding:14px 16px 28px;font:15px/1.8 system-ui,sans-serif;text-align:center}.site-bar a{color:inherit}@media print{.site-bar{display:none!important}}</style></body></html>
